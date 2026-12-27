@@ -1,0 +1,10 @@
+# 截图与临时文件
+*.png
+*.jpg
+*.zip
+*.log
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,2931 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>冀教版 AI 课堂</title>
+<style>
+:root{
+  --paper:#f4f2ec; --card:#fff; --ink:#16233c; --sub:#64748f;
+  --brand:#4b5bf5; --brand2:#7c5cff; --amber:#f2a41d; --danger:#e0563f; --ok:#149e6b;
+  --line:#e7e3da; --shadow:0 12px 34px rgba(22,35,60,.10); --shadow-sm:0 4px 14px rgba(22,35,60,.07);
+  --radius:22px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
+  color:var(--ink);overflow-x:hidden;
+  background:radial-gradient(1200px 600px at 6% -12%,#e8ecff 0,rgba(232,236,255,0) 58%),
+             radial-gradient(900px 500px at 100% 0,#fff2dd 0,rgba(255,242,221,0) 55%),var(--paper);
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#d6d2c8;border-radius:8px}
+
+/* ---------- 顶栏 ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 22px 8px;max-width:1460px;margin:0 auto;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;font-size:20px;font-weight:800;
+  background:linear-gradient(140deg,var(--brand),var(--brand2) 60%,#b06bff);box-shadow:0 8px 20px rgba(75,91,245,.34)}
+.brand h1{font-size:17px;margin:0}
+.brand p{margin:2px 0 0;font-size:12.5px;color:var(--sub)}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{font-size:12.5px;padding:7px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--sub);
+  display:inline-flex;align-items:center;gap:6px;box-shadow:var(--shadow-sm);white-space:nowrap}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:#c9cbd6}
+.chip.live{color:#0f7a52;border-color:#c3ead9;background:#effbf5}
+.chip.live .dot{background:var(--ok);box-shadow:0 0 0 4px rgba(20,158,107,.14)}
+.chip.demo{color:#8a5a06;border-color:#f6e0b6;background:#fff8ea}
+.chip.demo .dot{background:var(--amber)}
+.ghost{font-size:13px;padding:8px 13px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);box-shadow:var(--shadow-sm);transition:.18s}
+.ghost:hover{border-color:#cfd6ff;color:var(--brand);transform:translateY(-1px)}
+
+/* ---------- 目录页 ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:14px 22px 70px}
+.hero{display:flex;gap:20px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin:8px 0 18px}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:#8a93a8;text-transform:uppercase;margin-bottom:6px}
+.hero h2{margin:0;font-size:26px;letter-spacing:-.2px}
+.hero p{margin:8px 0 0;font-size:13.5px;color:var(--sub);line-height:1.7;max-width:520px}
+.resume{
+  background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow-sm);
+  display:flex;align-items:center;gap:12px;cursor:pointer;transition:.2s;max-width:340px
+}
+.resume:hover{border-color:#cfd6ff;transform:translateY(-1px)}
+.resume .r-t{font-size:12px;color:#9aa1b1}
+.resume b{display:block;font-size:13.5px;margin-top:2px;line-height:1.4}
+.resume .arrow{color:var(--brand);font-size:18px}
+
+.picker{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-sm);padding:6px 18px 12px;margin-bottom:16px}
+.picker .row{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed #efece4}
+.picker .row:last-child{border-bottom:none}
+.picker .lab{font-size:12.5px;color:#9aa1b1;flex:none;width:38px;padding-top:7px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.pick{font-size:13.5px;padding:7px 15px;border-radius:10px;color:#4a5670;background:#f6f5f0;border:1px solid transparent;transition:.16s;font-weight:600}
+.pick:hover{background:#eef0ff;color:#3540c0}
+.pick.on{background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 8px 18px rgba(75,91,245,.26)}
+.pick.small{font-size:12.5px;padding:6px 12px;font-weight:500}
+.pick:disabled{opacity:.4;cursor:not-allowed;background:#f2f1ec;color:#a8adba}
+
+.searchbar{position:relative;margin-bottom:16px}
+.searchbar input{
+  width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:13px 16px 13px 42px;
+  font-size:14px;outline:none;box-shadow:var(--shadow-sm);transition:.18s
+}
+.searchbar input:focus{border-color:#b9c2ff;box-shadow:0 0 0 3px rgba(75,91,245,.1)}
+.searchbar .ico{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#a8aebd;font-size:15px}
+.searchres{margin-bottom:16px}
+.searchres h4{margin:0 0 8px;font-size:13px;color:#8a93a8;font-weight:600}
+.sr-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:6px;cursor:pointer;transition:.16s}
+.sr-item:hover{border-color:#cfd6ff;background:#f8f9ff}
+.sr-item b{font-size:13.5px}
+.sr-item span{font-size:12px;color:#8a93a8}
+
+.volbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;flex-wrap:wrap}
+.volbar .t{font-size:14px;font-weight:700}
+.volbar .t small{font-weight:500;color:#8a93a8;font-size:12.5px;margin-left:8px}
+.volbar .stat{font-size:12.5px;color:#8a93a8}
+.volbar .stat b{color:var(--brand);font-size:14px}
+
+.units{display:flex;flex-direction:column;gap:10px}
+.unit{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);overflow:hidden;transition:.2s}
+.unit:hover{box-shadow:0 8px 22px rgba(22,35,60,.09)}
+.unit > header{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none}
+.unit .idx{width:28px;height:28px;border-radius:9px;background:#f2f3ff;color:#4b53a8;display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.unit h3{margin:0;font-size:14.5px;flex:1;line-height:1.4}
+.unit .cnt{font-size:12px;color:#9aa1b1;flex:none}
+.unit .caret{color:#b3b9c8;font-size:12px;transition:.2s;flex:none}
+.unit.open .caret{transform:rotate(180deg)}
+.unit .lessons{display:none;border-top:1px solid #f1efe9;padding:6px}
+.unit.open .lessons{display:block}
+.lrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border-radius:10px;transition:.14s}
+.lrow:hover{background:#f6f7ff}
+.lrow .no{font-size:11.5px;color:#a8aebd;width:18px;flex:none;text-align:right}
+.lrow .nm{font-size:13.5px;flex:1;line-height:1.5}
+.lrow .sec{font-size:11.5px;color:#a8aebd;flex:none;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .badge{font-size:11px;color:#0f7a52;background:#effbf5;border:1px solid #c3ead9;border-radius:999px;padding:1px 7px;flex:none}
+.lrow .go{font-size:12px;color:var(--brand);opacity:0;transition:.15s;flex:none}
+.lrow:hover .go{opacity:1}
+.empty{text-align:center;color:#9aa1b1;font-size:13px;padding:34px 10px}
+
+/* ---------- 上课页 ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:18px;max-width:1460px;margin:0 auto;padding:6px 22px 130px;align-items:start}
+@media(min-width:1121px){
+  .layout{height:calc(100vh - 208px);min-height:520px;padding-bottom:92px;align-items:stretch}
+  .cam-card{height:100%;max-height:none;min-height:0;aspect-ratio:auto}
+  .panel{height:100%;min-height:0}
+}
+@media(max-width:1120px){.layout{grid-template-columns:1fr;padding-bottom:150px}}
+.crumbbar{max-width:1460px;margin:0 auto;padding:0 22px 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.crumbbar .back{font-size:13px;color:#4a5670;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 12px;box-shadow:var(--shadow-sm)}
+.crumbbar .back:hover{color:var(--brand);border-color:#cfd6ff}
+.crumbbar .path{font-size:12.5px;color:#8a93a8}
+.crumbbar .path b{color:#33405c}
+
+.cam-card{position:relative;border-radius:var(--radius);overflow:hidden;background:#0a1120;box-shadow:var(--shadow);aspect-ratio:4/3;min-height:300px}
+@media(max-width:1120px){.cam-card{max-height:none;min-height:0}}
+.cam-card video{width:100%;height:100%;object-fit:cover;display:block;background:#0a1120}
+.cam-card.mirror video{transform:scaleX(-1)}
+.cam-empty{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;color:#9fb0d0;padding:24px}
+.cam-empty .big{font-size:42px}
+.cam-empty h3{margin:0;color:#e6edf9;font-size:16px}
+.cam-empty p{margin:0;font-size:13px;line-height:1.7;color:#8fa1c0;max-width:340px}
+.frame-guide{position:absolute;left:7%;top:9%;right:7%;bottom:13%;border:2px dashed rgba(255,255,255,.5);border-radius:18px;pointer-events:none;opacity:0;transition:.3s}
+.cam-card.ready .frame-guide{opacity:1}
+.frame-guide::after{content:"把题目完整放进取景框";position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);font-size:12px;color:#cfe0ff;background:rgba(10,17,32,.72);padding:3px 12px;border-radius:999px;white-space:nowrap}
+.cam-tools{position:absolute;left:14px;right:14px;bottom:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;z-index:3}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;padding:8px 13px;border-radius:999px;background:rgba(12,20,36,.62);color:#e8eefb;border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px)}
+.pill:hover{background:rgba(12,20,36,.82)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4;transition:opacity .12s}
+.flash.on{opacity:.9;transition:none}
+.scanline{position:absolute;left:0;right:0;height:34%;top:-34%;z-index:2;pointer-events:none;opacity:0;
+  background:linear-gradient(180deg,rgba(90,140,255,0),rgba(90,140,255,.22),rgba(140,190,255,.45),rgba(90,140,255,0));border-bottom:2px solid rgba(140,190,255,.9)}
+.cam-card.scanning .scanline{opacity:1;animation:scan 1.5s ease-in-out infinite}
+@keyframes scan{0%{top:-34%}100%{top:100%}}
+.paused-flag{position:absolute;bottom:12px;right:14px;transform:translateY(6px);opacity:0;background:rgba(224,86,63,.94);color:#fff;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;z-index:5;transition:.25s;white-space:nowrap;box-shadow:0 8px 22px rgba(224,86,63,.32)}
+.paused-flag.on{opacity:1;transform:translateY(0)}
+
+.panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;height:calc(100vh - 250px);min-height:520px;border:1px solid rgba(231,227,218,.8)}
+@media(max-width:1120px){.panel{height:auto;max-height:none;min-height:0}}
+.panel-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fbfaff,#fff)}
+.avatar{width:42px;height:42px;border-radius:50%;flex:none;position:relative;background:linear-gradient(150deg,var(--brand),var(--brand2));color:#fff;display:grid;place-items:center;font-size:17px;font-weight:800;box-shadow:0 6px 14px rgba(75,91,245,.28)}
+.avatar.speaking::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(75,91,245,.55);animation:ring 1.4s ease-out infinite}
+@keyframes ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.panel-head .who{flex:1;min-width:0}
+.panel-head .who b{font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.panel-head .who span{font-size:12px;color:var(--sub);display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.progress{height:3px;background:#f0eee8}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .4s}
+.board{padding:12px 16px 8px;max-height:50%;overflow:auto;flex:none;border-bottom:1px solid var(--line);
+  -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 16px),rgba(0,0,0,.25) 100%);mask-image:linear-gradient(180deg,#000 calc(100% - 16px),rgba(0,0,0,.25) 100%)}
+.know{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px}
+.know span{font-size:11.5px;padding:3px 9px;border-radius:999px;background:#f2f6ff;color:#3d5bd6;border:1px solid #e2eaff}
+.qtext{margin:8px 0 0;font-size:12.5px;line-height:1.7;color:#33405c;background:#faf9f5;border:1px dashed #e6e2d6;border-radius:12px;padding:9px 12px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.steps{list-style:none;margin:10px 0 6px;padding:0;display:flex;flex-direction:column;gap:6px}
+.steps li{display:flex;gap:9px;align-items:center;padding:5px 8px;border-radius:11px;border:1px solid transparent;transition:.22s}
+.steps li .num{width:20px;height:20px;flex:none;border-radius:50%;background:#f0eee8;color:#8b8677;display:grid;place-items:center;font-size:11.5px;font-weight:700}
+.steps li h4{margin:0;font-size:12.5px;font-weight:600;color:#4a5670;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.steps li p{margin:1px 0 0;font-size:11.5px;color:#8a93a6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.steps li.done .num{background:#e7f7ef;color:var(--ok)}
+.steps li.active{background:linear-gradient(90deg,#f3f5ff,#fbfaff);border-color:#dfe3ff;box-shadow:0 4px 14px rgba(75,91,245,.09)}
+.steps li.active .num{background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 0 0 4px rgba(75,91,245,.14)}
+.steps li.active h4{color:#2b34a8}
+
+.talks{flex:1;overflow:auto;padding:14px 16px 10px;display:flex;flex-direction:column;gap:10px;min-height:150px;background:#fff}
+.talk{max-width:94%;animation:fadeUp .26s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.talk.teacher .who{font-size:11.5px;color:#8b93a8;margin-bottom:4px}
+.talk.teacher p{margin:0;font-size:14.5px;line-height:1.85;color:#1d2942;background:#f6f7fb;border:1px solid #eceef7;border-radius:4px 14px 14px 14px;padding:10px 14px}
+.talk.teacher.live p{border-color:#dfe4ff;background:#f4f6ff}
+.talk.user{align-self:flex-end;text-align:right}
+.talk.user p{margin:0;display:inline-block;font-size:14px;line-height:1.7;color:#fff;background:linear-gradient(140deg,var(--brand),var(--brand2));padding:9px 14px;border-radius:14px 4px 14px 14px;text-align:left}
+.talk.sys{align-self:center;text-align:center}
+.talk.sys p{margin:0;font-size:12px;color:#8a7a52;background:#fff8e9;border:1px solid #f6e6c4;padding:6px 14px;border-radius:999px}
+.talk.card p{margin:0;padding:12px 14px;font-size:13.5px;line-height:1.75;color:#2b3752;background:#fff;border:1px solid #e8e5db;border-radius:14px;box-shadow:var(--shadow-sm)}
+.talk.card b{color:#2b34a8}
+.typing{display:inline-flex;gap:4px;vertical-align:middle}
+.typing i{width:6px;height:6px;border-radius:50%;background:#b9bfd4;animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1;transform:translateY(-2px)}}
+
+.ask-bar{display:flex;gap:8px;padding:11px 14px 13px;border-top:1px solid var(--line);background:#fcfbf8;flex:none}
+.ask-bar input{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px;font-size:13.5px;outline:none;transition:.18s}
+.ask-bar input:focus{border-color:#b9c2ff;box-shadow:0 0 0 3px rgba(75,91,245,.1)}
+.ask-bar button{padding:0 16px;border-radius:12px;background:var(--brand);color:#fff;font-size:13.5px;font-weight:600}
+.ask-bar button:disabled{background:#c9cde6;cursor:not-allowed}
+
+.dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:9px;align-items:center;padding:10px 12px;border-radius:20px;
+  background:rgba(255,255,255,.88);border:1px solid rgba(231,227,218,.9);box-shadow:0 14px 40px rgba(22,35,60,.16);backdrop-filter:blur(14px);z-index:30;max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:14px;font-size:14px;font-weight:600;padding:12px 17px;transition:.18s;white-space:nowrap}
+.btn.primary{background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 10px 24px rgba(75,91,245,.34)}
+.btn.primary:hover{transform:translateY(-1px)}
+.btn.danger{background:linear-gradient(140deg,#e0563f,#ef7f4d);color:#fff;box-shadow:0 10px 24px rgba(224,86,63,.3)}
+.btn.ok{background:linear-gradient(140deg,#149e6b,#3ec98b);color:#fff;box-shadow:0 10px 24px rgba(20,158,107,.28)}
+.btn.soft{background:#f4f3ee;color:#46536e;border:1px solid var(--line);padding:12px 14px}
+.btn.soft:hover{background:#eeeee6}
+.btn.soft.on{background:#eef1ff;color:#3540c0;border-color:#d8dcff}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none}
+.btn .kbd{font-size:11px;opacity:.7;font-weight:500;border:1px solid currentColor;border-radius:5px;padding:1px 5px}
+
+/* ==================== 学习机外壳 ==================== */
+#viewClass{padding:14px 0 118px;background:radial-gradient(circle at 50% -6%,#eef1ff,#e6e9f5 42%,#dde1ee);min-height:100vh}
+.pad{max-width:1220px;margin:0 auto;padding:22px 11px 11px;border-radius:30px;position:relative;
+  background:linear-gradient(180deg,#3b4358,#252c3c 56%,#1b2130);
+  box-shadow:0 26px 60px rgba(15,22,40,.28),inset 0 1px 0 rgba(255,255,255,.12)}
+.pad-bar{display:flex;align-items:center;gap:10px;padding:2px 10px 6px;font-size:11px;color:#c3cce6}
+.pad-bar .pad-time{font-variant-numeric:tabular-nums}
+.pad-bar .pad-name{flex:1;text-align:center;font-weight:600;letter-spacing:.6px;color:#dfe6ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pad-ico{display:flex;align-items:center;gap:5px}
+.pad-ico i{display:inline-block}
+.pad-ico .sig{width:12px;height:9px;background:#c3cce6;clip-path:polygon(0 100%,100% 0,100% 100%)}
+.pad-ico .wifi{width:11px;height:9px;background:#c3cce6;border-radius:50% 50% 0 0/100% 100% 0 0}
+.pad-ico .bat{width:19px;height:10px;border-radius:3px;border:1px solid #c3cce6;background:linear-gradient(90deg,#7ef29b 66%,transparent 66%)}
+.pad-notch{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:98px;height:15px;border-radius:999px;background:#0e1219;
+  display:flex;align-items:center;justify-content:center;gap:7px}
+.pad-notch .lens{width:6px;height:6px;border-radius:50%;background:#16233d;box-shadow:inset 0 0 3px #6f8fff}
+.pad-notch .dot{width:3px;height:3px;border-radius:50%;background:#2d3446}
+.pad-screen{background:var(--bg);border-radius:22px;overflow:hidden;padding:8px 12px 0}
+.pad-screen .crumbbar{max-width:none;padding:2px 2px 8px;flex-wrap:nowrap}
+.pad-screen .crumbbar .path{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pad-prog{flex:none;width:130px;height:5px;border-radius:3px;background:#e7e4db;overflow:hidden}
+.pad-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4b5bf5,#8b7cf6);transition:width .4s}
+.pad-screen .layout{grid-template-columns:minmax(0,1fr) 398px;gap:13px;padding:0 0 14px;max-width:none;align-items:stretch}
+.pad-screen .stage,.pad-screen .panel{height:clamp(430px,calc(100vh - 232px),640px);min-height:0;border-radius:18px}
+.pad-screen .stage-body{grid-template-columns:158px minmax(0,1fr);gap:10px;padding:10px}
+.pad-screen .panel-head{background:linear-gradient(180deg,#f7f6ff,#fff);border-bottom:1px solid #eceaf6}
+.ai-tag{margin-left:auto;font-size:10.5px;font-weight:700;color:#6b5bd2;background:#f2efff;border:1px solid #e2dcff;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.pad-screen .talk.teacher p{background:#f7f5ff;border-color:#e9e4ff}
+.pad-screen .talk.teacher.live p{background:#f1eeff;border-color:#d9d2ff}
+.pad-screen .board{background:#fbfaff}
+.dock{gap:12px;padding:8px 14px 7px;border-radius:22px}
+.dock-item{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:54px;padding:6px 8px;border-radius:14px;
+  color:#5d6880;font-size:11px;font-weight:600;background:transparent;transition:.15s;line-height:1.2}
+.dock-item .di{font-size:17px;line-height:1}
+.dock-item:hover:not(:disabled){background:#f2f3fa;color:#3f4bc0}
+.dock-item.primary{color:#3b46c8}
+.dock-item.danger{color:#b4432c}
+.dock-item.ok{color:#0f7a52}
+.dock-item:disabled{opacity:.4;cursor:not-allowed}
+.dock-mic{width:64px;height:64px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:linear-gradient(150deg,#5b6bff,#8b7cf6);color:#fff;box-shadow:0 10px 24px rgba(75,91,245,.4);
+  margin-top:-20px;border:3px solid #fff;transition:.2s}
+.dock-mic .mic-ico{font-size:19px;line-height:1}
+.dock-mic .mic-lab{font-size:9.5px;font-weight:600;letter-spacing:.2px}
+.dock-mic.on{background:linear-gradient(150deg,#149e6b,#3ec98b);box-shadow:0 10px 24px rgba(20,158,107,.42)}
+@media(max-width:1120px){
+  .pad-screen .layout{grid-template-columns:1fr}
+  .pad-screen .stage,.pad-screen .panel{height:auto}
+  .pad-screen .stage{min-height:430px}
+  .pad-screen .panel{height:calc(100vh - 300px);min-height:420px}
+}
+@media(max-width:600px){
+  #viewClass{padding:8px 0 110px}
+  .pad{border-radius:22px;padding:7px 8px 8px}
+  .pad-screen{padding:6px 8px 0;border-radius:16px}
+  .pad-prog{width:70px}
+  .dock{gap:4px;padding:7px 10px 5px}
+  .dock-item{min-width:44px;font-size:10px;padding:5px 6px}
+  .dock-item .di{font-size:15px}
+  .dock-mic{width:56px;height:56px;margin-top:-16px}
+  .dock-mic .mic-lab{font-size:9px}
+}
+
+.mask{position:fixed;inset:0;background:rgba(16,24,40,.42);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.mask.on{display:flex}
+.modal{background:#fff;border-radius:20px;width:min(600px,100%);max-height:86vh;overflow:auto;box-shadow:0 30px 70px rgba(12,20,36,.32);animation:fadeUp .22s ease both}
+.modal header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px;position:sticky;top:0;background:#fff;border-bottom:1px solid #f1efe9;z-index:2}
+.modal header h3{margin:0;font-size:16px}
+.modal .body{padding:16px 20px 20px}
+.modal footer{display:flex;gap:10px;justify-content:flex-end;padding:0 20px 20px}
+.x{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#8a8f9d;font-size:18px}
+.x:hover{background:#f4f3ee;color:#333}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12.5px;color:#5d6880;margin-bottom:6px;font-weight:600}
+.field input[type=text],.field input[type=password],.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:13.5px;outline:none;background:#fcfbf8;color:var(--ink);transition:.18s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#b9c2ff;background:#fff;box-shadow:0 0 0 3px rgba(75,91,245,.1)}
+.field .hint{font-size:11.5px;color:#98a1b3;margin-top:5px;line-height:1.6}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.seg{display:flex;gap:6px;background:#f4f3ee;padding:4px;border-radius:12px}
+.seg button{flex:1;font-size:13px;padding:9px;border-radius:9px;color:#5d6880;font-weight:600}
+.seg button.on{background:#fff;color:var(--brand);box-shadow:var(--shadow-sm)}
+.switch{position:relative;width:42px;height:24px;flex:none}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.switch span{position:absolute;inset:0;background:#d8d8d2;border-radius:999px;transition:.2s}
+.switch span::after{content:"";position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked + span{background:var(--brand)}
+.switch input:checked + span::after{transform:translateX(18px)}
+.rec-list{display:flex;flex-direction:column;gap:10px}
+.rec{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fcfbf8;display:flex;gap:12px;align-items:center;transition:.18s;cursor:pointer}
+.rec:hover{border-color:#cfd6ff;background:#f8f9ff}
+.rec .r-main{flex:1;min-width:0}
+.rec h4{margin:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec p{margin:4px 0 0;font-size:12px;color:#8b93a8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec time{font-size:11.5px;color:#a8aebd;flex:none}
+.help-step{display:flex;gap:12px;margin-bottom:14px}
+.help-step .n{width:24px;height:24px;border-radius:50%;background:#eef1ff;color:#3540c0;font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
+.help-step h4{margin:0 0 3px;font-size:13.5px}
+.help-step p{margin:0;font-size:12.5px;color:#6b768d;line-height:1.7}
+.help-step code{background:#f4f3ee;padding:1px 6px;border-radius:5px;font-size:12px}
+.toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:rgba(22,35,60,.92);color:#fff;font-size:13px;padding:10px 18px;border-radius:12px;z-index:99;transition:.24s;max-width:80vw;text-align:center;line-height:1.6}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+
+@media(max-width:560px){
+  .topbar{padding:12px 14px 6px}
+  .brand p{display:none}
+  .wrap{padding:8px 14px 60px}
+  .hero h2{font-size:21px}
+  .picker{padding:2px 12px 8px;border-radius:16px}
+  .picker .row{gap:10px}
+  .picker .lab{width:30px;padding-top:8px}
+  .layout{padding:6px 14px 168px;gap:12px}
+  .crumbbar{padding:0 14px 8px}
+  .dock{left:10px;right:10px;bottom:10px;transform:none;max-width:none;gap:6px;padding:8px;border-radius:16px}
+  .btn{padding:11px 12px;font-size:13px;border-radius:12px}
+  .btn .kbd{display:none}
+  .talks{min-height:200px;max-height:52vh}
+  .panel{min-height:0}
+}
+
+/* ==================== 讲课舞台 ==================== */
+.stage{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid rgba(231,227,218,.9);box-shadow:var(--shadow);
+  background:linear-gradient(160deg,#fffdf6,#f4f6ff 58%,#eef1ff);display:flex;flex-direction:column;min-height:430px}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;border-bottom:1px dashed #e7e3da;background:rgba(255,255,255,.62)}
+.stage-head .tag{font-size:12px;color:#5b6480;display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.stage-head .tag i{width:7px;height:7px;border-radius:50%;background:#c9cbd6;transition:.2s}
+.stage.on-air .tag i{background:var(--ok);box-shadow:0 0 0 4px rgba(20,158,107,.16);animation:pulse 1.6s infinite}
+.stage.paused .tag i{background:var(--danger);box-shadow:0 0 0 4px rgba(224,86,63,.16)}
+@keyframes pulse{50%{opacity:.45}}
+.stage-head .hint2{font-size:11.5px;color:#98a1b3}
+.stage-body{flex:1;display:grid;grid-template-columns:196px minmax(0,1fr);gap:12px;padding:13px;min-height:0}
+
+/* 老师 */
+.teacher-bay{position:relative;display:flex;align-items:flex-end;justify-content:center;border-radius:18px;overflow:hidden;
+  background:radial-gradient(circle at 50% 26%,#eef3ff,#e6ecff 58%,#dde5ff);border:1px solid #e3e9ff}
+.teacher-bay svg{width:100%;height:100%;display:block;overflow:visible}
+.t-name{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:11px;color:#4b5bf5;background:rgba(255,255,255,.9);
+  border:1px solid #dfe4ff;border-radius:999px;padding:2px 9px;white-space:nowrap;font-weight:600;z-index:2}
+.t-bubble{position:absolute;top:56px;left:9px;right:9px;max-height:42%;overflow:hidden;font-size:11.5px;line-height:1.55;
+  color:#3f4a63;background:rgba(255,255,255,.94);border:1px solid #dfe6ff;border-radius:12px;padding:7px 9px;
+  box-shadow:0 4px 12px rgba(43,52,168,.06);z-index:1}
+.t-bubble b{color:#2b34a8}
+.teacher-bay.speaking .t-bubble{border-color:#c9d4ff}
+.t-badge{position:absolute;top:34px;left:50%;transform:translate(-50%,-4px);opacity:0;font-size:11px;background:#fff;color:#b45309;
+  border:1px solid #f6e0b6;border-radius:999px;padding:2px 9px;transition:.25s;white-space:nowrap;z-index:2}
+.teacher-bay.thinking .t-badge{opacity:1;transform:translate(-50%,0)}
+.t-breathe{transform-origin:100px 250px;animation:breathe 4.6s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.008)}}
+.t-head{transform-origin:100px 150px;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.teacher-bay.speaking .t-head{animation:nod 2.4s ease-in-out infinite}
+@keyframes nod{0%,100%{transform:rotate(0)}30%{transform:rotate(1.6deg)}70%{transform:rotate(-1.2deg)}}
+.teacher-bay.thinking .t-head{transform:rotate(-4.5deg) translateY(-1px)}
+.teacher-bay.done .t-head{transform:rotate(2deg)}
+.lid{transform-box:fill-box;transform-origin:top;transform:scaleY(0);animation:blink 5.2s infinite}
+.lid.d{animation-delay:.9s}
+@keyframes blink{0%,93%,100%{transform:scaleY(0)}95%,97%{transform:scaleY(1)}}
+.teacher-bay.thinking .lid{animation:none;transform:scaleY(0)}
+.mouth .m1,.mouth .m2,.mouth .m3{opacity:0;transition:opacity .12s}
+.mouth .m1{opacity:1}
+.teacher-bay.speaking .mouth .m1{animation:talk1 1.15s steps(1) infinite}
+.teacher-bay.speaking .mouth .m2{animation:talk2 1.15s steps(1) infinite}
+.teacher-bay.speaking .mouth .m3{animation:talk3 1.15s steps(1) infinite}
+@keyframes talk1{0%,32%,64%,100%{opacity:0}8%,40%,72%{opacity:1}}
+@keyframes talk2{0%,32%,64%,100%{opacity:1}8%,40%,72%{opacity:0}}
+@keyframes talk3{0%,32%,64%,100%{opacity:0}16%,48%,86%{opacity:1}}
+.t-arm{transform-origin:52px 214px;transition:transform .6s cubic-bezier(.34,1.56,.5,1)}
+.teacher-bay.speaking .t-arm{animation:gesture 3.4s ease-in-out infinite}
+@keyframes gesture{0%,100%{transform:rotate(0)}35%{transform:rotate(-7deg)}65%{transform:rotate(-2deg)}}
+.teacher-bay.thinking .t-arm{transform:rotate(6deg)}
+.t-mark{opacity:0;transform-box:fill-box;transform-origin:center;transition:.3s}
+.teacher-bay.thinking .t-mark{opacity:1}
+
+/* 演示舞台 */
+.demo-bay{display:flex;flex-direction:column;min-width:0;min-height:0;gap:8px}
+/* 课件屏（投影幕布） */
+.screen{flex:1;min-height:230px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:15px;
+  background:linear-gradient(180deg,#f2f4fa,#e9ecf6);
+  box-shadow:0 6px 18px rgba(28,38,66,.08),inset 0 1px 0 #fff;border:1px solid #dfe3ef}
+.scr-bar{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:11px;color:#5d6880;letter-spacing:.4px}
+.scr-bar .scr-lamp{width:7px;height:7px;border-radius:50%;background:#22c98a;box-shadow:0 0 6px #22c98a;flex:none}
+.scr-bar .scr-km{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scr-bar .scr-idx{margin-left:auto;font-variant-numeric:tabular-nums;color:#7d88a6}
+.stage.paused .scr-bar .scr-lamp{background:#f0a04b;box-shadow:0 0 6px #f0a04b}
+.scr-body{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:7px;
+  background:#fff;border-radius:9px;padding:9px 11px;overflow:hidden;box-shadow:inset 0 0 0 1px #e7e3da,0 0 26px rgba(140,170,255,.18)}
+.scr-side{order:1;display:flex;flex-direction:column;gap:4px;min-width:0;overflow:hidden;padding-right:2px}
+.demo-frame{order:2}
+.scr-k{font-size:10px;color:#98a1b3;letter-spacing:1px}
+.scr-title{font-size:16px;line-height:1.25;color:#1d2942;font-weight:800;margin:0}
+.scr-points{list-style:none;margin:0;padding:0;display:flex;flex-direction:row;flex-wrap:wrap;gap:2px 14px;overflow:hidden}
+.scr-points li{position:relative;padding-left:12px;font-size:12.5px;line-height:1.5;color:#3c4763;max-width:100%}
+.scr-points li::before{content:'';position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:#9fb0e8}
+.scr-points li b{color:#2b34a8}
+.scr-formula{margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:700;color:#1f2b7a;
+  background:#eef1ff;border:1px solid #dde3ff;border-radius:8px;padding:5px 8px;line-height:1.4}
+.scr-formula span{font-size:10px;font-weight:600;color:#6b78c8;background:#fff;border-radius:5px;padding:1px 5px}
+.scr-formula:empty{display:none}
+.scr-now{font-size:11px;color:#98a1b3;line-height:1.4;min-height:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.scr-now b{color:#4b5bf5;font-weight:600}
+.scr-foot{display:flex;align-items:center;gap:8px;padding:0 2px}
+.scr-btn{width:24px;height:20px;border-radius:6px;border:1px solid #d7dcea;background:#fff;color:#4b5ba8;font-size:13px;
+  line-height:1;cursor:pointer;padding:0;transition:.15s}
+.scr-btn:hover:not(:disabled){background:#eef1ff;color:#2b34a8}
+.scr-btn:disabled{opacity:.35;cursor:default}
+.scr-dots{display:flex;align-items:center;gap:5px;flex:1;min-width:0;overflow:hidden}
+.scr-dots i{width:16px;height:4px;border-radius:2px;background:#d8dcea;cursor:pointer;transition:.2s;flex:none}
+.scr-dots i.on{background:#6b76f0;box-shadow:0 0 6px rgba(107,118,240,.6);width:20px}
+.scr-dots i.done{background:#b9c1de}
+.scr-brand{margin-left:auto;font-size:10px;color:#98a1b3;white-space:nowrap}
+.demo-frame{flex:1;min-height:0;border-radius:7px;background:#fff;position:relative;overflow:hidden}
+.demo-frame svg{width:100%;height:100%;display:block}
+.demo-frame.paused svg *{animation-play-state:paused!important}
+.demo-cap{font-size:13px;color:#3a4560;line-height:1.55;text-align:center;min-height:19px;padding:0 6px}
+.demo-cap b{color:#2b34a8;font-weight:700}
+@media(max-width:820px){
+  .pad-screen .stage-body{grid-template-columns:1fr;grid-template-rows:88px minmax(0,1fr);gap:8px}
+  .pad-screen .teacher-bay svg{width:88px;height:100%;flex:none}
+  .pad-screen .t-bubble,.pad-screen .t-badge{display:none}
+  .pad-screen .t-name{top:6px;left:10px;transform:none}
+  .pad-screen .stage{min-height:520px}
+  .scr-body{grid-template-rows:auto minmax(140px,1fr)}
+  .scr-title{font-size:15px}
+  .scr-points li{font-size:12px}
+  .scr-formula{font-size:12px;margin-top:2px}
+  .scr-now{display:none}
+  .screen{min-height:300px}
+}
+@media(max-width:600px){
+  .pad-notch{display:none}
+}
+
+/* 语音对话条 */
+.voice-bar{display:flex;align-items:center;gap:8px;margin:0 12px 2px;padding:7px 11px;border-radius:12px;
+  background:rgba(255,255,255,.78);border:1px solid #e6e9f4;font-size:12.5px;color:#5b6480;transition:.2s}
+.voice-bar .vb-dot{width:8px;height:8px;border-radius:50%;background:#c3c9da;flex:none;transition:.2s}
+.voice-bar .vb-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.voice-bar .vb-text b{color:#2b34a8}
+.voice-bar .vb-act{flex:none;font-size:12px;color:#4b5bf5;background:#eef1ff;border:1px solid #dfe4ff;border-radius:999px;
+  padding:3px 10px;cursor:pointer;white-space:nowrap}
+.voice-bar.listening{background:#f2fbf6;border-color:#cceedd;color:#0f7a52}
+.voice-bar.listening .vb-dot{background:#149e6b;box-shadow:0 0 0 4px rgba(20,158,107,.14);animation:pulse 1.1s infinite}
+.voice-bar.speaking{background:#f6f7ff;border-color:#dfe4ff;color:#3a45a8}
+.voice-bar.speaking .vb-dot{background:#4b5bf5;box-shadow:0 0 0 4px rgba(75,91,245,.14);animation:pulse 1.6s infinite}
+.voice-bar.error{background:#fff6f4;border-color:#f6d7d0;color:#b4432c}
+.voice-bar.error .vb-dot{background:#e0563f}
+
+@media(max-width:560px){
+  .voice-bar{margin:0 8px 2px;font-size:11.5px;padding:6px 9px}
+  .voice-bar .vb-text{white-space:normal}
+}
+
+/* 演示动画通用 */
+.sc .fade{opacity:0;animation:fadeIn .5s ease forwards}
+.sc .draw{stroke-dasharray:520;stroke-dashoffset:520;animation:draw .8s ease forwards}
+.sc .pop{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.7);animation:pop .45s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{to{opacity:1;transform:scale(1)}}
+.sc text{font-family:inherit}
+.sc .lbl{font-size:15px;fill:#46536e;font-weight:600}
+.sc .big{font-size:22px;fill:#2b34a8;font-weight:800;letter-spacing:.5px}
+.sc .num{font-size:19px;fill:#1d2942;font-weight:700}
+.sc .muted{font-size:13px;fill:#98a1b3}
+.sc .demo-board{transform-box:fill-box;transform-origin:center}
+.sc .demo-board.beat{animation:beat .42s cubic-bezier(.3,1.6,.5,1)}
+@keyframes beat{0%{opacity:.15;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}
+
+/* 几何拼合 */
+.sc-geom .tri-a{opacity:0;transform:translate(-46px,10px) rotate(-7deg);transform-origin:200px 200px;animation:slipA .9s cubic-bezier(.25,.9,.3,1) .15s forwards}
+.sc-geom .tri-b{opacity:0;transform:translate(44px,-26px) rotate(8deg);transform-origin:250px 160px;animation:slipB .9s cubic-bezier(.25,.9,.3,1) .55s forwards}
+@keyframes slipA{to{opacity:.96;transform:translate(0,0) rotate(0)}}
+@keyframes slipB{to{opacity:.96;transform:translate(0,0) rotate(0)}}
+.sc-geom .seam{stroke-dasharray:470;stroke-dashoffset:470;animation:draw .7s ease 1.35s forwards}
+.sc-geom .beam{opacity:0;animation:fadeIn .5s ease 2s forwards}
+.sc-geom .formula{opacity:0;animation:pop .5s cubic-bezier(.3,1.6,.5,1) 2.5s forwards}
+
+/* 天平 / 方程 */
+.sc-eq .pan{transform-origin:center;animation:sway 2.6s ease-in-out infinite}
+.sc-eq .pan-r{animation-delay:.3s}
+@keyframes sway{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+.sc-eq .token{transform-origin:center;animation:flyToken 1.5s cubic-bezier(.5,0,.3,1) 1.1s forwards}
+@keyframes flyToken{0%{transform:translate(0,0);opacity:1}60%{opacity:1}100%{transform:translate(-130px,-46px);opacity:0}}
+.sc-eq .res{opacity:0;animation:pop .5s cubic-bezier(.3,1.6,.5,1) 2.6s forwards}
+
+/* 英语卡片 */
+.sc-word .card{transform-origin:center;opacity:0;animation:flipIn .7s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes flipIn{from{opacity:0;transform:rotateY(-70deg) scale(.9)}to{opacity:1;transform:rotateY(0) scale(1)}}
+.sc-word .sound{opacity:0;animation:fadeIn .5s ease 1.2s forwards}
+.sc-word .bar{transform-origin:left;transform:scaleX(0);animation:grow .5s ease 1.6s forwards}
+@keyframes grow{to{transform:scaleX(1)}}
+
+/* 通用卡片 */
+.sc-card .row{opacity:0;transform:translateX(-10px);animation:slideIn .5s ease forwards}
+@keyframes slideIn{to{opacity:1;transform:translateX(0)}}
+.sc-card .ring circle{stroke-dasharray:188;stroke-dashoffset:188;animation:draw .9s ease .2s forwards}
+
+/* 摄像头弹层 */
+.camwrap .modal{width:min(680px,100%)}
+.camwrap .cam-card{height:auto!important;aspect-ratio:4/3;max-height:54vh;min-height:220px;width:100%}
+.camwrap footer{flex-wrap:wrap}
+
+@media(max-width:1380px){.stage-body{grid-template-columns:172px minmax(0,1fr)}}
+@media(max-width:1120px){.stage-body{grid-template-columns:150px minmax(0,1fr)}}
+@media(max-width:560px){
+  .stage{min-height:0}
+  .stage-body{grid-template-columns:104px minmax(0,1fr);gap:8px;padding:10px}
+  .demo-frame{min-height:150px;border-radius:12px}
+  .demo-cap{font-size:12px}
+  .t-name{font-size:10px;padding:1px 7px}
+  .stage-head{padding:7px 10px}
+  .stage-head .hint2{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 顶栏 ============ -->
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">冀</div>
+    <div>
+      <h1>冀教版 AI 课堂</h1>
+      <p>按教材目录选课 · 老师照着这一课讲 · 随时能打断</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="chip demo" id="chipMode"><i class="dot"></i><span>演示模式</span></span>
+    <button class="ghost" id="btnHelp">怎么用</button>
+    <button class="ghost" id="btnRecords">讲解记录</button>
+    <button class="ghost" id="btnSettings">⚙ 设置</button>
+  </div>
+</div>
+
+<!-- ============ 目录页 ============ -->
+<main class="wrap" id="viewCatalog">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">河北教育出版社 · 冀教版</div>
+      <h2>选中你在学的这一课</h2>
+      <p>目录按冀教版教材整理。点到具体课时，AI 老师就按这一课的知识点讲；作业里有不会的题，直接把题放镜头前。</p>
+    </div>
+    <div class="resume hidden" id="resumeCard">
+      <div>
+        <div class="r-t">上次学到</div>
+        <b id="resumeText">—</b>
+      </div>
+      <span class="arrow">→</span>
+    </div>
+  </div>
+
+  <div class="picker">
+    <div class="row"><span class="lab">学科</span><div class="chips" id="subjectChips"></div></div>
+    <div class="row"><span class="lab">年级</span><div class="chips" id="gradeChips"></div></div>
+    <div class="row"><span class="lab">册次</span><div class="chips" id="termChips"></div></div>
+  </div>
+
+  <div class="searchbar">
+    <span class="ico">🔍</span>
+    <input id="searchInput" type="text" placeholder="搜课时名，例如：三角形面积、小数除法、Lesson 3" autocomplete="off">
+  </div>
+  <div class="searchres hidden" id="searchRes"></div>
+
+  <div class="volbar">
+    <div class="t" id="volTitle">—<small id="volMeta"></small></div>
+    <div class="stat" id="volStat"></div>
+  </div>
+  <div class="units" id="unitList"></div>
+</main>
+
+<!-- ============ 上课页 ============ -->
+<div id="viewClass" class="hidden">
+  <div class="pad">
+    <div class="pad-bar">
+      <span class="pad-time" id="padTime">--:--</span>
+      <span class="pad-name" id="padName">小智 AI 学习机</span>
+      <span class="pad-ico"><i class="sig"></i><i class="wifi"></i><i class="bat"></i></span>
+    </div>
+    <div class="pad-notch"><span class="lens"></span><span class="dot"></span></div>
+    <div class="pad-screen">
+      <div class="crumbbar">
+        <button class="back" id="btnBack">‹ 目录</button>
+        <div class="path" id="crumbPath"></div>
+        <div class="pad-prog"><i id="progressBar"></i></div>
+      </div>
+
+      <div class="layout">
+    <section class="stage" id="stageCard">
+      <div class="stage-head">
+        <span class="tag"><i></i><span id="stageTag">AI 老师 · 待开始</span></span>
+        <span class="hint2" id="stageHint">跟着讲解一起动</span>
+      </div>
+      <div class="voice-bar" id="voiceBar">
+        <span class="vb-dot"></span>
+        <span class="vb-text" id="voiceText">说句话就能跟老师聊：点「▶ 讲这一课」后直接开口就行</span>
+        <span class="vb-act" id="voiceAct">开语音</span>
+      </div>
+      <div class="stage-body">
+        <div class="teacher-bay" id="teacherBay">
+          <div class="t-name">小智老师</div>
+          <div class="t-badge" id="tBadge">我在听你说</div>
+          <div class="t-bubble" id="tBubble">点「▶ 讲这一课」，我边讲边在这画图</div>
+          <svg viewBox="0 0 200 250" id="teacherSvg" preserveAspectRatio="xMidYMax meet" aria-label="AI 老师形象">
+            <g class="t-breathe">
+              <!-- 身体 -->
+              <path d="M40 250c0-30 26-50 60-50s60 20 60 50z" fill="#8fa6e8"/>
+              <path d="M40 250c0-30 26-50 60-50 8 0 15 1 22 3-31 8-52 25-58 47z" fill="#a7b9f0"/>
+              <!-- 衣领 -->
+              <path d="M84 202l16 14 16-14 8 6-24 22-24-22z" fill="#f4f6ff"/>
+              <!-- 脖子 -->
+              <path d="M88 176h24v26c0 6-24 6-24 0z" fill="#f2c9a8"/>
+              <g class="t-arm">
+                <path d="M52 214c-10 8-14 20-10 32l16-6c-2-8 0-16 4-22z" fill="#8fa6e8"/>
+                <circle cx="52" cy="214" r="11" fill="#f2c9a8"/>
+                <path d="M46 206c4-6 12-6 14 2" stroke="#e8b895" stroke-width="3" fill="none" stroke-linecap="round"/>
+              </g>
+              <g class="t-head">
+                <!-- 头发后层 -->
+                <path d="M54 132c-8-46 18-78 46-78s54 32 46 78c-4 22-14 30-16 8-2-24-14-34-30-34s-28 10-30 34c-2 22-12 14-16-8z" fill="#3b3140"/>
+                <!-- 脸 -->
+                <ellipse cx="100" cy="126" rx="40" ry="44" fill="#f7d2b0"/>
+                <!-- 刘海 -->
+                <path d="M60 106c2-30 18-46 40-46s38 16 40 46c-12-14-24-18-40-18s-28 4-40 18z" fill="#3b3140"/>
+                <!-- 眉毛 -->
+                <path d="M76 108c6-4 16-4 22 0" stroke="#6b5a5f" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+                <path d="M102 108c6-4 16-4 22 0" stroke="#6b5a5f" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+                <!-- 眼睛 -->
+                <ellipse cx="87" cy="124" rx="8.5" ry="9" fill="#fff"/>
+                <ellipse cx="113" cy="124" rx="8.5" ry="9" fill="#fff"/>
+                <circle cx="87.5" cy="125" r="4.6" fill="#2c3550"/>
+                <circle cx="113.5" cy="125" r="4.6" fill="#2c3550"/>
+                <circle cx="89" cy="123" r="1.5" fill="#fff"/>
+                <circle cx="115" cy="123" r="1.5" fill="#fff"/>
+                <rect class="lid" x="78" y="115" width="18" height="18" rx="8" fill="#f7d2b0"/>
+                <rect class="lid d" x="104" y="115" width="18" height="18" rx="8" fill="#f7d2b0"/>
+                <!-- 腮红 -->
+                <ellipse cx="73" cy="141" rx="8" ry="5" fill="#f4a9a0" opacity=".5"/>
+                <ellipse cx="127" cy="141" rx="8" ry="5" fill="#f4a9a0" opacity=".5"/>
+                <!-- 鼻子 -->
+                <path d="M100 132v8" stroke="#e3ab88" stroke-width="2.6" stroke-linecap="round"/>
+                <!-- 嘴 -->
+                <g class="mouth">
+                  <path class="m1" d="M90 150c5 6 15 6 20 0" stroke="#c9665f" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+                  <path class="m2" d="M90 149c4 9 16 9 20 0-6 3-14 3-20 0z" fill="#c9665f"/>
+                  <ellipse class="m3" cx="100" cy="152" rx="7.5" ry="6" fill="#b85450"/>
+                </g>
+              </g>
+              <!-- 思考气泡 -->
+              <g class="t-mark">
+                <circle cx="158" cy="66" r="16" fill="#fff" stroke="#dfe4ff"/>
+                <text x="158" y="73" text-anchor="middle" font-size="19" font-weight="800" fill="#4b5bf5">?</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="demo-bay">
+          <div class="screen" id="screenBox">
+            <div class="scr-bar">
+              <span class="scr-lamp"></span>
+              <span class="scr-km" id="scrKm">课件屏 · 冀教版</span>
+              <span class="scr-idx" id="scrIdx">—</span>
+            </div>
+            <div class="scr-body">
+              <div class="demo-frame" id="demoBay">
+                <svg viewBox="0 0 480 300" class="sc sc-idle">
+                  <text x="240" y="146" text-anchor="middle" class="lbl" fill="#b3b9c8">点「讲这一课」，这里跟着讲解动起来</text>
+                  <text x="240" y="176" text-anchor="middle" class="muted">拼一拼 · 算一算 · 验一验</text>
+                </svg>
+              </div>
+              <div class="scr-side">
+                <div class="scr-k">本页要点</div>
+                <h4 class="scr-title" id="scrTitle">课件会自动翻页</h4>
+                <ul class="scr-points" id="scrPoints"></ul>
+                <div class="scr-formula" id="scrFormula"></div>
+                <div class="scr-now" id="scrNow"></div>
+              </div>
+            </div>
+            <div class="scr-foot">
+              <button class="scr-btn" id="scrPrev" title="上一页">‹</button>
+              <div class="scr-dots" id="scrDots"></div>
+              <button class="scr-btn" id="scrNext" title="下一页">›</button>
+              <span class="scr-brand">小智老师的课件</span>
+            </div>
+          </div>
+          <div class="demo-cap" id="demoCap">每一步自动翻一页课件，图和板书一起变</div>
+        </div>
+      </div>
+      <div class="paused-flag" id="pausedFlag">✋ 老师已暂停，我在听你说</div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="avatar" id="avatar">智</div>
+        <div class="who">
+          <b id="lessonName">小智讲题</b>
+          <span id="stateText">点「讲这一课」，我按教材给你讲</span>
+        </div>
+        <span class="ai-tag">AI 1 对 1</span>
+      </div>
+      <div class="board" id="board">
+        <div class="empty" style="padding:22px 6px">选择课时后，这里会显示<br>本课的学习目标和讲解步骤</div>
+      </div>
+      <div class="talks" id="talks">
+        <div class="talk sys"><p>已进入这一课</p></div>
+        <div class="talk teacher">
+          <div class="who">小智老师</div>
+          <p>我把这一课按教材的顺序拆成几步讲。哪一步没听懂，随时喊停——点下面的「打断老师」、按空格，或者直接说话都行，我就从你卡住的那一句重新讲。</p>
+        </div>
+      </div>
+      <div class="ask-bar">
+        <input id="askInput" type="text" placeholder="问老师：这一步为什么要这样算？" autocomplete="off">
+        <button id="btnAsk">发送</button>
+      </div>
+    </section>
+  </div>
+    </div>
+  </div>
+
+  <div class="dock">
+    <button class="dock-item primary" id="btnTeach"><span class="di">▶</span><span class="dl">讲这一课</span></button>
+    <button class="dock-item" id="btnShoot"><span class="di">📷</span><span class="dl">拍题</span></button>
+    <button class="dock-item danger" id="btnInterrupt" disabled><span class="di">✋</span><span class="dl">打断</span></button>
+    <button class="dock-mic" id="btnMic"><span class="mic-ico">🎤</span><span class="mic-lab">语音对话</span></button>
+    <button class="dock-item ok" id="btnResume" style="display:none"><span class="di">▶</span><span class="dl">继续讲</span></button>
+  </div>
+</div>
+
+<!-- ============ 拍题取景 ============ -->
+<div class="mask camwrap" id="maskCam">
+  <div class="modal">
+    <header><h3>拍题目给老师</h3><button class="x" data-close>×</button></header>
+    <div class="body" style="padding-top:8px">
+      <div class="cam-card" id="camCard">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="cam-empty" id="camEmpty">
+          <div class="big">📷</div>
+          <h3>把题目放进取景框</h3>
+          <p>整道题都要在画面里，别拍歪；老师会结合当前这一课的方法讲。</p>
+        </div>
+        <div class="frame-guide"></div>
+        <div class="scanline"></div>
+        <div class="flash" id="flash"></div>
+        <div class="cam-tools">
+          <button class="pill" id="btnCam">📹 打开摄像头</button>
+          <button class="pill" id="btnFlip">🔄 切换镜头</button>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <button class="btn soft" data-close>取消</button>
+      <button class="btn primary" id="btnSnap">拍照，问老师</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 设置 ============ -->
+<div class="mask" id="maskSettings">
+  <div class="modal">
+    <header><h3>设置</h3><button class="x" data-close>×</button></header>
+    <div class="body">
+      <div class="field">
+        <label>讲解引擎</label>
+        <div class="seg" id="segEngine">
+          <button data-engine="demo">演示模式（无需 Key）</button>
+          <button data-engine="live">接入大模型</button>
+        </div>
+        <div class="hint">演示模式内置了几个课时的完整讲解，可以直接体验打断、重讲；接入大模型后，任意课时、任意题目都能讲。</div>
+      </div>
+      <div id="liveBox">
+        <div class="field">
+          <label>接口地址（Base URL）</label>
+          <select id="preset">
+            <option value="https://api.openai.com/v1">OpenAI · api.openai.com/v1</option>
+            <option value="https://ark.cn-beijing.volces.com/api/v3">豆包方舟 · ark.cn-beijing.volces.com/api/v3</option>
+            <option value="https://dashscope.aliyuncs.com/compatible-mode/v1">通义千问 · dashscope compatible-mode</option>
+            <option value="https://api.deepseek.com/v1">DeepSeek · api.deepseek.com/v1</option>
+            <option value="custom">自定义…</option>
+          </select>
+          <input type="text" id="baseUrl" style="margin-top:8px" placeholder="https://your-endpoint/v1">
+        </div>
+        <div class="row2">
+          <div class="field"><label>模型名称（需支持图片输入）</label><input type="text" id="model" placeholder="gpt-4o-mini / doubao-1.5-vision-pro"></div>
+          <div class="field"><label>API Key</label><input type="password" id="apiKey" placeholder="sk-..."></div>
+        </div>
+        <div class="field">
+          <label>请求方式</label>
+          <select id="requestMode">
+            <option value="direct">浏览器直连（部分接口会被跨域拦截）</option>
+            <option value="proxy">走本地代理（推荐，需运行“启动本地代理服务.bat”）</option>
+          </select>
+          <input type="text" id="proxyUrl" style="margin-top:8px" placeholder="http://127.0.0.1:8787/api/chat">
+        </div>
+        <div class="field">
+          <button class="ghost" id="btnTest">测试连接</button>
+          <span class="hint" id="testResult" style="margin-left:8px"></span>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>讲解语速 <span id="rateVal" style="color:#4b5bf5">1.0</span>×</label><input type="range" id="rate" min="0.6" max="1.5" step="0.05" style="width:100%"></div>
+        <div class="field"><label>语音引擎</label>
+          <select id="ttsEngine">
+            <option value="human">真人语音（在线，推荐）</option>
+            <option value="browser">浏览器音色（离线备用）</option>
+          </select>
+          <div class="hint" id="ttsTip" style="margin-top:6px"></div>
+          <button class="ghost" id="btnVoiceTest" style="margin-top:8px">🔊 试听这句</button>
+        </div>
+      </div>
+      <div class="field" id="voiceField">
+        <label>浏览器音色（选「浏览器音色」时生效）</label>
+        <select id="voiceSel"></select>
+        <div class="hint" id="voiceTip" style="margin-top:6px"></div>
+      </div>
+      <div class="field" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div><label style="margin:0">语音识别（说「等一下」自动停下）</label><div class="hint">需要 Chrome / Edge，并允许麦克风。</div></div>
+        <label class="switch"><input type="checkbox" id="asrEnabled"><span></span></label>
+      </div>
+      <div class="field" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div><label style="margin:0">防回声保护</label><div class="hint">避免老师自己的声音被当成你的打断。</div></div>
+        <label class="switch"><input type="checkbox" id="echoGuard"><span></span></label>
+      </div>
+      <div class="field" style="border-top:1px dashed #eee9de;padding-top:14px;margin-top:4px">
+        <label>补充教材目录（可选）</label>
+        <div class="hint">如果某一册的目录和你的书不一样（例如英语四～六年级），把目录粘进来，会存在本机，并覆盖同名册次。</div>
+        <button class="ghost" id="btnManualToc" style="margin-top:8px">粘贴补充目录</button>
+      </div>
+    </div>
+    <footer>
+      <button class="btn soft" data-close>取消</button>
+      <button class="btn primary" id="btnSaveCfg" style="padding:11px 20px">保存</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 补充目录 ============ -->
+<div class="mask" id="maskToc">
+  <div class="modal">
+    <header><h3>粘贴某一册的目录</h3><button class="x" data-close>×</button></header>
+    <div class="body">
+      <div class="row2">
+        <div class="field"><label>学科</label><select id="tocSubject"><option value="math">数学</option><option value="eng">英语</option></select></div>
+        <div class="field"><label>年级</label><select id="tocGrade"></select></div>
+      </div>
+      <div class="field"><label>册次</label><select id="tocTerm"><option value="上">上册</option><option value="下">下册</option></select></div>
+      <div class="field">
+        <label>目录内容</label>
+        <textarea id="tocText" rows="10" placeholder="每行一条：以「Unit」「第X章」「一 」「二 」开头的是单元，其他行是这一单元的课时。
+
+Unit 1 Hello!
+Lesson 1 Hello!
+Lesson 2 How are you?
+Unit 2 My school
+Lesson 1 This is my school."></textarea>
+        <div class="hint">空行会被忽略。保存后在目录页选中这一册即可看到。</div>
+      </div>
+    </div>
+    <footer>
+      <button class="btn soft" data-close>取消</button>
+      <button class="btn primary" id="btnSaveToc" style="padding:11px 20px">保存目录</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 记录 ============ -->
+<div class="mask" id="maskRecords">
+  <div class="modal">
+    <header><h3>讲解记录</h3><button class="x" data-close>×</button></header>
+    <div class="body"><div class="rec-list" id="recList"></div></div>
+    <footer><button class="btn soft" id="btnClearRec">清空记录</button><button class="btn primary" data-close style="padding:11px 20px">关闭</button></footer>
+  </div>
+</div>
+
+<!-- ============ 说明 ============ -->
+<div class="mask" id="maskHelp">
+  <div class="modal">
+    <header><h3>怎么用</h3><button class="x" data-close>×</button></header>
+    <div class="body">
+      <div class="help-step"><div class="n">1</div><div><h4>先选对教材</h4><p>学科 → 年级 → 上册/下册，下面就是这一册的单元目录。数学 1～9 年级全 18 册；英语目前收录 2024 新版三年级上下，其余可用「补充目录」自己贴。</p></div></div>
+      <div class="help-step"><div class="n">2</div><div><h4>点到具体课时</h4><p>点课时名进入上课页，点「▶ 讲这一课」。左边是<b>课件屏</b>：每讲一步自动翻一页，上面是动图板书，右边是本页要点和公式；底部的 ‹ › 和圆点可以手动翻页，翻到哪页就从哪页讲。</p></div></div>
+      <div class="help-step"><div class="n">3</div><div><h4>老师用的是真人音色</h4><p>故意不用机器味重的系统朗读：讲课时走在线真人音色，句子按逗号断开、句间留停顿。设置里可以切回「浏览器音色」，也能调语速、点「🔊 试听这句」。</p></div></div>
+      <div class="help-step"><div class="n">4</div><div><h4>作业里的题直接拍</h4><p>打开摄像头，把题目放进取景框，点「📷 拍题问老师」。老师会结合当前这一课的方法讲。</p></div></div>
+      <div class="help-step"><div class="n">4</div><div><h4>直接开口跟老师说话</h4><p>点「▶ 讲这一课」后麦克风自动开（点“允许”）。讲课时你说「等一下」「这里没听懂」「第二步再说一遍」，老师立刻停下，从你卡住的地方重讲；回答完停在这儿等你说，说「继续」才往下讲。不想说话时，也能点「✋ 打断老师」、按 <code>空格</code> 或打字。</p></div></div>
+      <div class="help-step"><div class="n">5</div><div><h4>让老师的声音更像真人</h4><p>用 <b>Edge</b> 打开本页，设置 → 老师音色里选带「★ 自然」的（如 Microsoft 晓晓 Online），点「🔊 试听这句」挑一个顺耳的；讲解语速 0.95 左右最自然。</p></div></div>
+      <div class="help-step"><div class="n">6</div><div><h4>接入真实 AI</h4><p>设置里选「接入大模型」，填接口地址、模型名、Key。建议同时运行随附的 <code>启动本地代理服务.bat</code>，从 <code>http://127.0.0.1:8787</code> 打开，避免接口跨域失败。</p></div></div>
+    </div>
+    <footer><button class="btn primary" data-close style="padding:11px 20px">知道了</button></footer>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="application/json" id="courseData">{"math":[{"g":1,"t":"上","ver":"2024","stage":"小学","u":[{"n":"我上学了","l":[["☆认识新朋友"],["☆分享幼儿园生活"],["☆熊猫请客"],["☆玩跷跷板"],["☆排座位"]]},{"n":"一 熟悉的数与加减法","l":[["数的意义","1. 认识1~9"],["几个和第几个","1. 认识1~9"],["合与分","1. 认识1~9"],["2. 10以内的加减","1. 认识1~9"],["3. 0的认识和加减","1. 认识1~9"],["4. 10的认识和加减","1. 认识1~9"],["整理与复习","1. 认识1~9"],["☆数字古诗两首","1. 认识1~9"]]},{"n":"二 认识图形（一）","l":[["☆玩泥巴"]]},{"n":"三 认识11~20","l":[["1. 数的认识"],["2. 10加几和相应的减法"],["整理与复习"]]},{"n":"四 20以内的加法","l":[["十几加几"],["9加几"],["8加几"],["7,6加几"],["连加"],["整理与复习"],["☆游动物园"]]},{"n":"六 期末复习","l":[["1. 回顾整理"],["知识与技能","2. 学习评价"],["问题与思考","2. 学习评价"],["情感与态度","2. 学习评价"],["☆数字的故事","拓展学习"],["☆假期实践活动","拓展学习"]]}],"src":"2472"},{"g":1,"t":"下","ver":"2024","stage":"小学","u":[{"n":"快乐学习场景","l":[["☆我的学校"],["☆我的教室"],["☆班里的图书角"],["☆我的房间"]]},{"n":"一 20以内的减法","l":[["十几减几"],["11减几"],["12减几"],["13,14减几"],["15～18减几"],["连减和加减混合"],["整理与复习"],["☆玩扑克 做数学"]]},{"n":"二 分类（一）","l":[["☆投沙包"]]},{"n":"三 不超过100的数与加减法","l":[["数的认识","1.不超过100的数"],["数的大小比较","1.不超过100的数"],["2.两位数加减整十数","1.不超过100的数"],["3.两位数加一位数","1.不超过100的数"],["4.两位数减一位数","1.不超过100的数"],["整理与复习","1.不超过100的数"]]},{"n":"四 两位数加减","l":[["1.两位数加两位数"],["2.两位数减两位数"],["整理与复习"],["☆阳光课间活动"]]},{"n":"六 期末复习","l":[["1.回顾整理"],["知识与技能","2.学习评价"],["问题与思考","2.学习评价"],["情感与态度","2.学习评价"],["☆古代货币","拓展学习"],["☆假期实践活动","拓展学习"]]}],"src":"2473"},{"g":2,"t":"上","ver":"现行","stage":"小学","u":[{"n":"一 观察物体（一）","l":[["从不同位置观察物体"],["从前面、侧面和上面观察几何体"]]},{"n":"二 加减混合运算","l":[["综合与实践","套圈游戏"],["连加","套圈游戏"],["加减混合运算","套圈游戏"],["连减、认识小括号","套圈游戏"],["综合应用","套圈游戏"]]},{"n":"三 表内乘法（一）","l":[["认识乘法和乘法算式","认识乘法"],["乘法算式和各部分名称","认识乘法"],["1～3的乘法口诀","2～6的乘法口诀"],["4的乘法口诀","2～6的乘法口诀"],["5的乘法口诀","2～6的乘法口诀"],["6的乘法口诀","2～6的乘法口诀"],["复习2~6的乘法口诀","整理与复习"]]},{"n":"四 角的认识","l":[["认识角"],["认识直角、锐角和钝角"]]},{"n":"五 表内除法（一）","l":[["平均分","认识除法"],["初步认识除法算式和除号","认识除法"],["认识除法各部分的名称","认识除法"],["用口诀计算乘法和除法","用2～6的乘法口诀求商"],["用乘法口诀求商","用2～6的乘法口诀求商"],["提出问题，并解答","用2～6的乘法口诀求商"],["复习除法的意义和用乘法口诀求商","整理与复习"]]},{"n":"六 象形统计图和统计表","l":[["摸球游戏"],["象形统计图和统计表"],["用不同的方式表示和整理简单数据"],["用画“正”字的方法整理数据"]]},{"n":"七 表内乘法和除法（二）","l":[["综合与实践","游动物园"],["7的乘法口诀","7、8、9的乘法口诀"],["用7的乘法口诀计算","7、8、9的乘法口诀"],["8的乘法口诀","7、8、9的乘法口诀"],["用8的乘法口诀计算","7、8、9的乘法口诀"],["9的乘法口诀","7、8、9的乘法口诀"],["用9的乘法口诀计算，认识乘法竖式","7、8、9的乘法口诀"],["整理乘法口诀","7、8、9的乘法口诀"],["用7的乘法口诀求商","用7、8、9的乘法口诀求商"],["用8的乘法口诀求商","用7、8、9的乘法口诀求商"],["用9的乘法口诀求商","用7、8、9的乘法口诀求商"],["认识除法竖式","用7、8、9的乘法口诀求商"],["体会“倍”的意义","倍的认识"],["求一个数是另一个数的几倍","倍的认识"],["理解求一个数的几倍是多少用乘法计算","倍的认识"],["求一个数几倍的问题","倍的认识"],["系统复习和综合应用","整理与复习"]]},{"n":"八 探索乐园","l":[["探索“3×3”方格中图形排列的规律"],["探索图中个数和数列的规律"],["复习题","知识与技能"],["复习题","问题与思考"],["学生自我评价","自我评价"]]}],"src":"74"},{"g":2,"t":"下","ver":"现行","stage":"小学","u":[{"n":"一 厘米、分米、米","l":[["自选工具测量"],["认识厘米并测量"],["线段的初步认识"],["认识米并测量"],["分米的认识"],["综合与实践","我们的测量"]]},{"n":"二 有余数的除法","l":[["有余数除法的意义"],["余数与除数的关系"],["有余数除法的竖式计算"],["有余数除法的简单应用"],["解决租船问题","解决问题"],["整理与复习","解决问题"]]},{"n":"三 认识1000以内的数","l":[["数、估实物，口头数数"],["10个百是一千，数位（1课时）"],["在数位表中表示数（1课时）"],["用算盘表示数（1课时）"],["1000以内数的大小比较（1课时）"],["整理与复习"],["综合与实践","掷点写数"]]},{"n":"四 千克与克","l":[["用玻璃球作单位测量物品的质量"],["认识千克和克"]]},{"n":"五 四边形的认识","l":[["探索长方形的特征"],["验证正方形的特征"],["四边形和平行四边形"],["认识七巧板并拼图"]]},{"n":"六 三位数加减三位数","l":[["两位数加减两位数","口算加减法"],["整百数加减整百数，几百几十的数加减整百数或整十数","口算加减法"],["几百几十的数加减整十数（进位、退位）","口算加减法"],["不进位和不退位的三位数加减法","笔算加减法"],["进位加法","笔算加减法"],["退位减法","笔算加减法"],["连续退位减法","笔算加减法"],["加法验算","加减法验算"],["减法验算","加减法验算"],["连加","混合运算"],["连减和带小括号的混合运算","混合运算"],["加减两步计算","混合运算"],["解决实际问题","解决问题"],["本单元知识的复习","整理与复习"],["综合与实践","参观爱国教育基地"]]},{"n":"七 时、分、秒","l":[["认识1时=60分，体验1分钟"],["认、读几时几分"],["计算估计简单事情的经过时间"],["1分=60秒"]]},{"n":"八 探索乐园","l":[["简单排列组合"],["简单等量代换"],["复习题","知识与技能"],["复习题","问题与思考"],["学生自我评价","自我评价"]]}],"src":"75"},{"g":3,"t":"上","ver":"现行","stage":"小学","u":[{"n":"一 生活中的大数","l":[["认、读、写万以内的数","认识万以内的数"],["认识1万","认识万以内的数"],["万以内数的大小比较","认识万以内的数"],["近似数","认识万以内的数"],["加减法估算","估算"],["购物计划","解决问题"],["轻松练习","整理与复习"],["综合与实践","学会购物"]]},{"n":"二 两、三位数乘一位数","l":[["整十、整百的数乘一位数","口算乘法"],["简单的两位数乘一位数","口算乘法"],["两位数乘一位数","笔算乘法"],["三位数乘一位数","笔算乘法"],["中间有0的三位数乘一位数","笔算乘法"],["末尾有0的三位数乘一位数","笔算乘法"],["接近整十、整百的数乘一位数","估算"],["做花篮","解决问题"],["复习与练习","整理与复习"]]},{"n":"三 图形的运动（一）","l":[["平移现象"],["旋转现象"],["轴对称图形"],["折纸、剪纸","有趣的剪纸"]]},{"n":"四 两、三位数除以一位数","l":[["整十、整百数除以一位数","口算除法"],["两位数除以一位数","口算除法"],["两位数除以一位数的竖式计算，没有余数","两位数除以一位数"],["两位数除以一位数的竖式计算，有余数","两位数除以一位数"],["几倍和大约几倍的问题","两位数除以一位数"],["三位数除以一位数商三位数，除法验算","三位数除以一位数"],["三位数除以一位数商的末尾有余数，验算","三位数除以一位数"],["三位数除以一位数商中间有0的除法","三位数除以一位数"],["三位数除以一位数商末尾有0的除法","三位数除以一位数"],["制订住宿方案","解决问题"],["复习题","整理与复习"]]},{"n":"五 四则混合运算（一）","l":[["不带括号的混合运算"],["带括号的混合运算"],["用不同方法解答问题"],["练习题","练习"]]},{"n":"六 长方形和正方形的周长","l":[["物品表面的周长","周长"],["简单图形的周长","周长"],["长方形和正方形的周长","长方形和正方形的周长"],["综合练习","长方形和正方形的周长"],["综合与实践","室外测量"]]},{"n":"七 吨的认识","l":[["综合与实践","运输方案"],["感受并认识质量单位“吨”","运输方案"],["质量单位的应用和整理","运输方案"]]},{"n":"八 探索乐园","l":[["探索事物中的规律并解决问题"],["搭配问题"],["复习题","知识与技能"],["复习题","问题与思考"],["学生自我评价","自我评价"]]}],"src":"76"},{"g":3,"t":"下","ver":"现行","stage":"小学","u":[{"n":"一 年、月、日","l":[["24时计时法","24时计时法"],["同一天内经过的时间","24时计时法"],["经过若干天的时间","24时计时法"],["年、月、日","年 月 日"],["平年、闰年","年 月 日"]]},{"n":"二 两位数乘两位数","l":[["两位数乘两位数（不进位）","乘法"],["两位数乘两位数（进位）","乘法"],["乘数末尾有0的乘法","乘法"],["乘法估算","估算"],["连乘","估算"],["选择合适的方法计算，解决问题","整理与复习"],["综合与实践","名山一日游"]]},{"n":"三 辨认方向","l":[["认识东、南、西、北"],["认识东北、西北、东南、西南"],["读示意图"]]},{"n":"四 毫米和千米","l":[["认识毫米"],["实际测量"],["体会并认识千米"],["解决问题"],["复习题","整理与复习"]]},{"n":"五 数据的收集和整理","l":[["综合与实践","阳光体育运动会"],["调查统计活动","阳光体育运动会"],["测量统计活动","阳光体育运动会"]]},{"n":"六 小数的初步认识","l":[["人民币与小数","认识小数"],["长度与小数","认识小数"],["比较小数的大小","认识小数"],["不进位加法、不退位减法","简单加减计算"],["进位加法、退位减法","简单加减计算"],["运用小数加减法解决实际问题","解决问题"],["单元综合复习","练习"]]},{"n":"七 长方形和正方形的面积","l":[["认识面积","面积和面积单位"],["测量面积","面积和面积单位"],["认识面积单位","面积和面积单位"],["面积单位间的进率","面积和面积单位"],["长方形的面积","长方形和正方形的面积"],["正方形的面积","长方形和正方形的面积"],["周长和面积的综合复习","整理与复习"],["综合与实践","铺地面"]]},{"n":"八 分数的初步认识","l":[["认识几分之一","认识分数"],["认识几分之几","认识分数"],["分数大小的比较","认识分数"],["得数是1的分数加法和1减几分之几的分数减法","简单分数加减法"],["同分母分数加减法","简单分数加减法"],["单元知识的系统整理和复习","整理与复习"]]},{"n":"九 探索乐园","l":[["探索摆图形的规律"],["简单的逻辑推理"],["复习题","知识与技能"],["复习题","问题与思考"],["学生自我评价","自我评价"]]}],"src":"77"},{"g":4,"t":"上","ver":"现行","stage":"小学","u":[{"n":"一 升和毫升","l":[["了解容量，认识测量工具并测量"],["了解“升”与“毫升”之间的关系"]]},{"n":"二 三位数除以两位数","l":[["几百几十的数除以整十数","三位数除以整十数"],["三位数除以整十数","三位数除以整十数"],["三位数除以两位数，商一位数（不调商）","三位数除以两位数"],["三位数除以两位数商一位数（调商）","三位数除以两位数"],["二次调商和除数接近25的除法","三位数除以两位数"],["三位数除以两位数，商两位数","三位数除以两位数"],["三位数除以两位数，商的个位是0的除法","三位数除以两位数"],["探索商不变的规律及应用","商不变规律"],["连除运算和简单问题","连除"],["综合复习和练习","整理与复习"]]},{"n":"三 解决问题","l":[["乘除两步计算的简单问题（不含括号）"],["连除或带小括号计算的简单问题"],["特殊方法解答问题"],["典型问题"],["综合与实践","参观植物园"]]},{"n":"四 线和角","l":[["线段、射线和直线","线"],["两点间的距离","线"],["角的认识和度量","角"],["认识平角、周角和各种角的关系","角"],["画指定度数的角","角"]]},{"n":"五 倍数和因数","l":[["认识自然数、奇数和偶数","自然数"],["认识倍数","倍数"],["2、5的倍数的特征","2、3、5的倍数的特征"],["3的倍数的特征","2、3、5的倍数的特征"],["认识因数、质（素）数和合数","因数"],["分解质因数","因数"],["练习","因数"]]},{"n":"六 认识更大的数","l":[["用计算器计算","计算器"],["用计算器探索规律","计算器"],["读、写含两级的数","亿以内的数"],["用“万”为单位表示整万数；体验一百万","亿以内的数"],["用以“万”为单位近似数表示大数","亿以内的数"],["认识数位表，了解十进制计数法，亿以上数的读法","亿以上的数"],["亿以上数的改写；感受一亿","亿以上的数"],["综合与实践","编学籍号"]]},{"n":"七 垂线和平行线","l":[["两条直线的相交关系；点到直线的距离","垂线"],["画垂线、长方形、正方形","垂线"],["平行线及平行线之间的距离","平行线"]]},{"n":"八 平均数和条形统计图","l":[["认识平均数"],["计算平均数"],["一格表示1个、2个单位的条形统计图，用不同方法求平均数"],["一格表示多个单位的条形统计图"],["综合与实践","读书调查"]]},{"n":"九 探索乐园","l":[["植树问题"],["数线段的规律"],["复习题","知识与技能"],["复习题","问题与思考"],["学生自我评价","自我评价"]]}],"src":"78"},{"g":4,"t":"下","ver":"现行","stage":"小学","u":[{"n":"一 观察物体（二）","l":[["观察实物"],["观察立体"]]},{"n":"二 用字母表示数","l":[["用字母表示数量关系"],["用字母表示公式"],["用字母表示加法运算定律"]]},{"n":"三 三位数乘两位数","l":[["三位数乘两位数","乘法"],["积的变化规律","乘法"],["乘法估算","乘法"],["单价、数量、总价的数量关系","数量关系"],["速度、时间、路程的数量关系","数量关系"],["乘法交换律和乘法结合律","乘法运算律"],["乘法分配律及简单应用","乘法运算律"],["乘法简便运算","乘法运算律"],["复习与练习","整理与复习"],["综合与实践","驾车旅游"]]},{"n":"四 多边形的认识","l":[["三角形的特性及三边关系","三角形"],["三角形的分类","三角形"],["三角形的内角和","三角形"],["认识平行四边形；特殊四边形的关系","平行四边形"],["梯形的认识","梯形"],["组合图形","梯形"],["综合与实践","我的拼图"]]},{"n":"五 分数的意义和性质","l":[["平均分一组物品","分数的意义"],["分数的意义","分数的意义"],["用分数表示整体的一部分","分数的意义"],["用直线上的点表示分数","分数的意义"],["分数与除法的关系","分数与除法"],["分数的基本性质","分数的基本性质"],["化简分数","分数的基本性质"],["求最大公因数问题","分数的基本性质"],["两数关系问题","分数的基本性质"],["分数加、减和加减混合运算","分数加减法"],["复习与练习","整理与复习"]]},{"n":"六 小数的认识","l":[["小数的意义"],["小数和分数的关系"],["小数的认识"],["小数的性质"],["数的改写"],["练习"]]},{"n":"七 复式条形统计图","l":[["一般复式条形统计图"],["简约复式条形统计图"],["读生活中的复式条形统计图"],["综合与实践","测量身高"]]},{"n":"八 小数加减法","l":[["进位加法","加减法"],["退位减法","加减法"],["连加和简便运算","混合运算"],["连减和加减混合运算","混合运算"]]},{"n":"九 探索乐园","l":[["探索多边形中隐含的规律"],["用计算器探索乘法运算的规律"],["复习题","知识与技能"],["复习题","问题与思考"],["学生自我评价","自我评价"]]}],"src":"79"},{"g":5,"t":"上","ver":"现行","stage":"小学","u":[{"n":"一 方向与路线","l":[["在平面图上用角度描述物体所在的方向"],["认识路线图"]]},{"n":"二 小数乘法","l":[["小数点位置向右移动的规律","小数点位置变化"],["小数点位置向左移动的规律","小数点位置变化"],["小数乘整数","小数乘法"],["小数乘小数","小数乘法"],["用“四舍五入法”求积的近似值","积的近似值"],["购物问题和简便运算","解决问题"],["买菜中的问题","解决问题"],["复习与练习","整理与复习"],["综合与实践","旅游方案"]]},{"n":"三 小数除法","l":[["除数是整数的小数除法","小数除法"],["除数是一位小数的除法","小数除法"],["除数是两位小数的除法","小数除法"],["简单实际问题和混合运算","混合运算"],["商的近似值","混合运算"],["循环小数","混合运算"],["复习与练习","整理与复习"]]},{"n":"四 可能性","l":[["简单随机现象和等可能性"],["列举随机现象的所有可能结果"],["体验随机现象发生的可能性的大小"],["体验并设计游戏规则"]]},{"n":"五 四则混合运算（二）","l":[["相遇问题"],["三步四则混合运算（含小括号内一步计算）"],["小括号内含有两级运算的四则混合运算"],["多种方法解决问题"],["认识中括号"],["总结四则混合运算的运算顺序"]]},{"n":"六 多边形的面积","l":[["探索平行四边形面积公式及应用","平行四边形面积"],["探索三角形面积公式","三角形面积"],["三角形面积的实际问题","三角形面积"],["探索梯形面积公式及应用","梯形面积"],["运用学过的知识解决面积问题，并探索出多样化的解决方法","组合图形面积"],["复习与练习","整理与复习"],["综合与实践","铺甬路"]]},{"n":"七 土地的面积","l":[["认识公顷"],["认识平方千米"],["土地面积问题"],["种植问题"],["综合与实践","估算玉米收入"]]},{"n":"八 方程","l":[["认识等式和方程","方程"],["探索等式的性质","等式的性质"],["解简单方程并检验","解方程"],["解稍复杂的方程","解方程"],["列方程解决倍数问题","列方程解决问题"],["列方程解决相遇问题","列方程解决问题"],["列方程解答含有两个未知数的应用问题","列方程解决问题"],["综合练习","整理与复习"]]},{"n":"九 探索乐园","l":[["“鸡兔同笼”问题"],["图形密铺的奥秘"],["复习题","知识与技能"],["复习题","问题与思考"],["学生自我评价","自我评价"]]}],"src":"80"},{"g":5,"t":"下","ver":"现行","stage":"小学","u":[{"n":"一 图形的运动（二）","l":[["认识轴对称图形"],["在方格纸上画轴对称图形的另一半"],["认识图形的平移"],["认识图形的旋转方向"],["在方格纸上画旋转90o后的图形"],["设计图案"]]},{"n":"二 异分母分数加减法","l":[["真分数、假分数和带分数","真分数与假分数"],["假分数与带分数互化","真分数与假分数"],["异分母分数大小的比较","分数的大小比较"],["公倍数与最小公倍数","分数的大小比较"],["求两个数的最小公倍数","分数的大小比较"],["分数和小数互化","分数、小数互化"],["异分母分数加法和减法","异分母分数加减法"],["连加和简便计算","异分母分数加减法"],["连减和加减混合运算","异分母分数加减法"],["综合与实践","公交车上的数学"]]},{"n":"三 长方体和正方体","l":[["长方体和正方体的特征"],["长方体和正方体的平面展开图"],["长方体和正方体的表面积"],["简单实际问题"],["综合与实践","包装扑克"]]},{"n":"四 分数乘法","l":[["分数乘整数","分数乘法"],["求一个整数的几分之几","分数乘法"],["分数乘分数","分数乘法"],["分数乘法问题","混合运算"],["简便运算","混合运算"],["认识倒数","倒数"],["练习","倒数"]]},{"n":"五 长方体和正方体的体积","l":[["体积和体积单位","体积和体积单位"],["长方体的体积","体积和体积单位"],["正方体的体积","体积和体积单位"],["体积单位之间的进率","体积和体积单位"],["土石方问题","应用问题"],["容积问题","应用问题"],["练习","应用问题"],["综合与实践","设计包装箱"]]},{"n":"六 分数除法","l":[["分数除以整数","分数除法"],["一个数除以分数","分数除法"],["简单分数除法问题","应用问题"],["两步计算的分数除法问题","应用问题"],["分数四则混合运算","混合运算"],["练习","混合运算"]]},{"n":"七 折线统计图","l":[["认识单式折线统计图"],["读特殊单式折线统计图"],["复式折线统计图"],["读统计图"]]},{"n":"八 探索乐园","l":[["用集合图表示问题"],["比赛场次"],["复习题","知识与技能"],["复习题","问题与思考"],["学生自我评价","自我评价"]]}],"src":"81"},{"g":6,"t":"上","ver":"现行","stage":"小学","u":[{"n":"一 圆和扇形","l":[["认识圆","圆"],["画圆","圆"],["图案设计","圆"],["认识扇形；综合练习","扇形"]]},{"n":"二 比和比例","l":[["比的意义","比"],["比的基本性质","比"],["比例的意义","比例"],["比例的基本性质","比例"],["按比例分配问题","简单应用"],["按比例计算问题","简单应用"],["配制什锦糖问题","解决问题"],["练习","解决问题"],["综合与实践","测量旗杆高度"]]},{"n":"三 百分数","l":[["百分数的意义","认识百分数"],["分数和百分数的大小比较及互化","认识百分数"],["求百分数和小数、百分数互化","求百分数"],["求百分率","求百分数"],["小区绿化问题","简单应用"],["森林覆盖问题","简单应用"],["复习与练习","整理与复习"]]},{"n":"四 圆的周长和面积","l":[["探索圆的周长公式","圆的周长"],["圆周长的实际问题","圆的周长"],["探索圆的面积公式","圆的面积"],["已知直径求圆的面积","圆的面积"],["已知圆的周长求圆的面积","圆的面积"],["圆环面积","圆的面积"]]},{"n":"五 百分数的应用","l":[["求百分数的问题","一般应用问题"],["求具体数量的问题","一般应用问题"],["新闻中的问题","一般应用问题"],["折扣问题","折扣"],["成数问题","成数"],["营业税问题","税收"],["存钱利息问题","储蓄"],["综合与实践","学会理财"]]},{"n":"六 比例尺","l":[["在方格纸上放大、缩小图形","放大与缩小"],["认识比例尺","比例尺"],["计算实际长度","比例尺"],["求两地实际路程","比例尺"],["认识线段比例尺、确定物体位置","比例尺"],["设计游览路线","比例尺"]]},{"n":"七 扇形统计图","l":[["认识扇形统计图"],["读扇形统计图"],["用统计图表示数据"],["综合与实践","喜欢数学情况的调查"]]},{"n":"八 探索乐园","l":[["找次品"],["简单的逻辑推理问题"],["复习题","知识与技能"],["复习题","问题与思考"],["学生自我评价","自我评价"]]}],"src":"82"},{"g":6,"t":"下","ver":"现行","stage":"小学","u":[{"n":"一 生活中的负数","l":[["天气预报中的负数"],["认识负数和整数"],["用正数、负数表示意义相反的量"],["用正、负数表示事物的变化"],["综合与实践","记录天气"],["用正、负数表示事物","记录天气"]]},{"n":"二 位置","l":[["认识数对"],["在方格纸上用数对表示位置"]]},{"n":"三 正比例 反比例","l":[["成正比例的量"],["画图表示成正比例的量"],["成反比例的量"],["复习与练习","整理与复习"]]},{"n":"四 圆柱和圆锥","l":[["圆柱和圆柱的侧面积","圆柱的表面积"],["圆柱的表面积","圆柱的表面积"],["探索圆柱的体积公式","圆柱的体积"],["测量并计算圆柱的体积","圆柱的体积"],["计算容积","容积"],["实际测量","容积"],["圆锥和圆锥的体积公式","圆锥"],["简单实际问题","圆锥"],["练习","圆锥"],["综合与实践","木材加工问题"]]},{"n":"五 探索乐园","l":[["身份证号码"],["数字密码锁"]]},{"n":"六 回顾与整理","l":[["数的认识","（一）数与代数"],["数的运算","（一）数与代数"],["式与方程","（一）数与代数"],["正比例 反比例","（一）数与代数"],["探索规律","（一）数与代数"],["图形的认识","（二）图形与几何"],["测量","（二）图形与几何"],["图形的运动","（二）图形与几何"],["图形与位置","（二）图形与几何"],["简单的数据统计过程","（三）统计与概率"],["可能性","（三）统计与概率"],["节约水资源","（四）综合与实践"],["开发绿色资源","（四）综合与实践"],["生活小区","（四）综合与实践"]]}],"src":"83"},{"g":7,"t":"上","ver":"现行","stage":"初中","u":[{"n":"第一章 有理数","l":[["从生活中具有相反意义的量到数学中的正负号表示","1.1 正数和负数"],["结合相反意义的量的表示认识正、负数并对有理数进行分类","1.1 正数和负数"],["1.2 数轴","1.1 正数和负数"],["1.3 绝对值和相反数","1.1 正数和负数"],["1.4 有理数的大小","1.1 正数和负数"],["有理数加法法则","1.5 有理数的加法"],["有理数加法运算律","1.5 有理数的加法"],["读一读 我国古代关于负数以及有理数加减的记载","1.6 有理数的减法"],["1.7 有理数的加减混合运算","1.6 有理数的减法"],["有理数乘法法则","1.8 有理数的乘法"],["有理数乘法运算律","1.8 有理数的乘法"],["1.9 有理数的除法","1.8 有理数的乘法"],["1.10 有理数的乘方","1.8 有理数的乘法"],["1.11 有理数的混合运算","1.8 有理数的乘法"],["1.12 计算器的使用","1.8 有理数的乘法"],["回顾","回顾与反思"],["反思","回顾与反思"],["复习题","回顾与反思"]]},{"n":"第二章 几何图形的初步认识","l":[["2.1 从生活中认识几何图形"],["2.2 点和线"],["2.3 线段的长度"],["2.4 线段的和与差"],["2.5 角及角的度量"],["2.6 角的大小"],["2.7 角的和与查"],["2.8 平面图形的旋转"],["数学活动 七巧板"],["回顾与反思"],["复习题"]]},{"n":"第三章 数量和数量之间的关系","l":[["3.1用字母表示数"],["读一读 代数学","3.2代数式"],["理解代数式的意义","3.2代数式"],["代数式表示的数量关系与文字语言的相互转化","3.2代数式"],["分析实际问题中的数量关系并用代数式表示","3.2代数式"],["通过观察探索规律并列代数式","3.2代数式"],["求代数式的值","3.3代数式的值"],["通过代数式的值解决实际问题","3.3代数式的值"],["回顾与反思","3.3代数式的值"],["复习题","3.3代数式的值"]]},{"n":"第四章 整式的加减","l":[["单项式","4.1 整式"],["多项式和整式","4.1 整式"],["合并同类项法则","4.2 合并同类项"],["练习和应用","4.2 合并同类项"],["4.3 去括号","4.2 合并同类项"],["4.4 整式的加减","4.2 合并同类项"],["数学活动 由地球仪引起的联想","4.2 合并同类项"],["回顾与反思","4.2 合并同类项"],["复习题","4.2 合并同类项"]]},{"n":"第五章 一元一次方程","l":[["5.1 一元一次方程"],["5.2 等式的基本性质"],["读一读 4=1","5.3 解一元一次方程"],["解简单的一元一次方程","5.3 解一元一次方程"],["解较复杂的一元一次方程","5.3 解一元一次方程"],["读一读 一元一次方程","5.4一元一次方程的应用"],["运用一元一次方程解决一般的实际问题","5.4一元一次方程的应用"],["运用“各分量之和=总量”解决实际问题","5.4一元一次方程的应用"],["运用一元一次方程解决“增长率”的实际问题","5.4一元一次方程的应用"],["运用“同一个量的不同表示”解决实际问题","5.4一元一次方程的应用"],["回顾与反思","5.4一元一次方程的应用"],["复习题","5.4一元一次方程的应用"],["综合实践一 田径场跑道的计算和设计","5.4一元一次方程的应用"],["综合实践二 古老的传说 今日的思索","5.4一元一次方程的应用"]]}],"src":"624"},{"g":7,"t":"下","ver":"现行","stage":"初中","u":[{"n":"第六章 二元一次方程组","l":[["6.1 二元一次方程组"],["代入消元法解二元一次方程组","6.2 二元一次方程组的解法"],["加减消元法解二元一次方程组","6.2 二元一次方程组的解法"],["6.3 二元一次方程组的应用","6.2 二元一次方程组的解法"],["数学活动 一元一次方程的“试位解法”","6.4 简单的三元一次方程组"],["简单的三元一次方程组","6.4 简单的三元一次方程组"],["回顾与反思","6.4 简单的三元一次方程组"],["复习题","6.4 简单的三元一次方程组"]]},{"n":"第七章 相交线与平行线","l":[["掌握“命题”的相关概念","7.1 命题"],["感受证明的作用","7.1 命题"],["相交线","7.2 相交线"],["垂直","7.2 相交线"],["7.3 平行线","7.2 相交线"],["7.4 平行线的判定","7.2 相交线"],["两直线平行，同位角/内错角相等，同旁内角互补","7.5 平行线的性质"],["平行于同一条直线的两条直线平行","7.5 平行线的性质"],["7.6 图形的平移","7.5 平行线的性质"],["回顾与反思","7.5 平行线的性质"],["复习题","7.5 平行线的性质"]]},{"n":"第八章 整式的乘法","l":[["8.1 同底数幂的乘法"],["幂的乘方","8.2 幂的乘方与积的乘方"],["积的乘方","8.2 幂的乘方与积的乘方"],["8.3 同底数幂的除法","8.2 幂的乘方与积的乘方"],["单项式乘单项式","8.4 整式的乘法"],["单项式乘多项式","8.4 整式的乘法"],["多项式乘多项式","8.4 整式的乘法"],["读一读 杨辉三角","8.5 乘法公式"],["平方差公式","8.5 乘法公式"],["完全平方公式","8.5 乘法公式"],["8.6 科学计数法","8.5 乘法公式"],["回顾与反思","8.5 乘法公式"],["复习题","8.5 乘法公式"]]},{"n":"第九章 三角形","l":[["9.1 三角形的边"],["三角形内角和定理","9.2 三角形的内角"],["三角形的外角和按角分类","9.2 三角形的内角"],["9.3 三角形的角平分线、中线和高","9.2 三角形的内角"],["回顾与反思","9.2 三角形的内角"],["复习题","9.2 三角形的内角"]]},{"n":"第十章 一元一次不等式和一元一次不等式组","l":[["10.1 不等式"],["10.2 不等式的基本性质"],["不等式的解与解集、解集在数轴上表示，一元一次不等式的概念和解法","10.3 解一元一次不等式"],["归纳解一元一次不等式的一般步骤","10.3 解一元一次不等式"],["10.4 一元一次不等式的应用","10.3 解一元一次不等式"],["一元一次不等式组的概念和解法","10.5 一元一次不等式组"],["归纳解一元一次不等式组的一般步骤","10.5 一元一次不等式组"],["回顾与反思","10.5 一元一次不等式组"],["复习题","10.5 一元一次不等式组"]]},{"n":"第十一章 因式分解","l":[["11.1 因式分解"],["11.2 提公因式法"],["平方差公式的运用","11.3 公式法"],["完全平方公式的运用","11.3 公式法"],["数学活动 拼图与分解因式","11.3 公式法"],["回顾与反思","11.3 公式法"],["复习题","11.3 公式法"],["综合与实践一 透过现象看本质","11.3 公式法"],["综合与实践二 蓄水池建在哪里较好","11.3 公式法"]]}],"src":"625"},{"g":8,"t":"上","ver":"现行","stage":"初中","u":[{"n":"第十二章 分式和分式方程","l":[["分式与分式的基本性质","12.1 分式"],["最简分式","12.1 分式"],["分式的乘法法则","12.2 分式的乘除"],["分式的除法法则","12.2 分式的乘除"],["分式加减运算法则","12.3 分式的加减"],["分式的混合运算","12.3 分式的加减"],["读一读 分式方程的增根","12.4 分式方程"],["分式方程","12.4 分式方程"],["12.5 分式方程的应用","12.4 分式方程"],["数学活动 胡萝卜汁与苹果汁的多少","12.4 分式方程"],["回顾与反思","12.4 分式方程"],["复习题","12.4 分式方程"]]},{"n":"第十三章 全等三角形","l":[["13.1 命题与证明"],["13.2 全等图形"],["读一读 拿破仑巧测河宽","13.3 全等三角形的判定"],["SSS","13.3 全等三角形的判定"],["SAS","13.3 全等三角形的判定"],["ASA，AAS","13.3 全等三角形的判定"],["“变换”的视角看全等三角形","13.3 全等三角形的判定"],["13.4 三角形的尺规作画","13.3 全等三角形的判定"],["回顾与反思","13.3 全等三角形的判定"],["复习题","13.3 全等三角形的判定"]]},{"n":"第十四章 实数","l":[["平方根","14.1 平方根"],["算术平方根","14.1 平方根"],["14.2 立方根","14.1 平方根"],["读一读 无理数","14.3 实数"],["无理数","14.3 实数"],["无理数在数轴上表示、实数的分类","14.3 实数"],["无理数的大小比较","14.3 实数"],["14.4 近似数","14.3 实数"],["14.5 用计算器求平方根与立方根","14.3 实数"],["回顾与反思","14.3 实数"],["复习题","14.3 实数"]]},{"n":"第十五章 二次根式","l":[["二次根式的概念","15.1 二次根式"],["二次根式的性质、最简二次根式","15.1 二次根式"],["15.2 二次根式的乘除运算","15.1 二次根式"],["15.3 二次根式的加减运算","15.1 二次根式"],["15.4 二次根式的混合运算","15.1 二次根式"],["回顾与反思","15.1 二次根式"],["复习题","15.1 二次根式"]]},{"n":"第十六章 轴对称和中心对称","l":[["16.1对称轴"],["线段垂直平分线的性质定理","16.2 线段的垂直平分线"],["线段垂直平分线的性质定理的逆定理","16.2 线段的垂直平分线"],["关于线段垂直平分线的尺规作图","16.2 线段的垂直平分线"],["16.3 角的平分线","16.2 线段的垂直平分线"],["16.4 中心对称图形","16.2 线段的垂直平分线"],["16.5 利用图形的平移、旋转和轴对称设计方案","16.2 线段的垂直平分线"],["数学活动 中心对称图形与面积等分","16.2 线段的垂直平分线"],["回顾与反思","16.2 线段的垂直平分线"],["复习题","16.2 线段的垂直平分线"]]},{"n":"第十七章 特殊三角形","l":[["等腰三角形的性质定理","17.1 等腰三角形"],["等腰三角形的判定定理","17.1 等腰三角形"],["17.2 直角三角形","17.1 等腰三角形"],["读一读 勾股定理","17.3 勾股定理"],["勾股定理","17.3 勾股定理（通用）"],["利用勾股定理解决实际问题","17.3 勾股定理（通用）"],["勾股定理的逆定理","17.3 勾股定理（通用）"],["17.4 直角三角形全等的判定","17.3 勾股定理（通用）"],["17.5 反证法","17.3 勾股定理（通用）"],["回顾与反思","17.3 勾股定理（通用）"],["复习题","17.3 勾股定理（通用）"],["综合与实践一 直觉的误导","17.3 勾股定理（通用）"],["综合与实践二 最优化种植方案","17.3 勾股定理（通用）"]]}],"src":"626"},{"g":8,"t":"下","ver":"现行","stage":"初中","u":[{"n":"第十八章 数据的收集与整理","l":[["18.1 统计的初步认识"],["抽样调查及相关概念","18.2 抽样调查"],["在具体的问题情境中理解样本的代表性","18.2 抽样调查"],["条形统计图、扇形统计图","18.3 数据的整理与表示"],["折线统计图","18.3 数据的整理与表示"],["18.4 频数分布表与直方图","18.3 数据的整理与表示"],["回顾与反思","18.3 数据的整理与表示"]]},{"n":"第十九章 平面直角坐标系","l":[["19.1 确定平面上物体的位置"],["平面直角坐标系和点的坐标","19.2 平面直角坐标系"],["象限和坐标轴","19.2 平面直角坐标系"],["19.3 坐标与图形的位置","19.2 平面直角坐标系"],["图形变化与图形上点的坐标之间的关系","19.4 坐标与图形的变化"],["成轴对称的图形对应顶点坐标关系，放大或缩小后的图形对应顶点坐标关系","19.4 坐标与图形的变化"],["回顾与反思","19.4 坐标与图形的变化"]]},{"n":"第二十章 函数","l":[["20.1 常量与变量"],["函数的概念","20.2 函数"],["函数的自变量取值范围","20.2 函数"],["20.3 函数的表示","20.2 函数"],["20.4 函数的初步应用","20.2 函数"],["回顾与反思","20.2 函数"]]},{"n":"第二十一章 一次函数","l":[["21.1 一次函数"],["一次函数的图像","21.2 一次函数的图像和性质"],["一次函数的性质","21.2 一次函数的图像和性质"],["21.3 用待定系数法确定一次函数表达式","21.2 一次函数的图像和性质"],["利用一次函数解决实际问题","21.4 一次函数的应用"],["利用一次函数的图像解决实际问题","21.4 一次函数的应用"],["21.5 一次函数与二元一次方程的关系","21.4 一次函数的应用"],["回顾与反思","21.4 一次函数的应用"]]},{"n":"第二十二章 四边形","l":[["平行四边形对边相等对角相等","22.1 平行四边形的性质"],["平行四边形的对角线相互平分","22.1 平行四边形的性质"],["一组对边平行且相等的四边形是平行四边形","22.2 平行四边形的判定"],["两组对边分别相等的四边形是平行四边形，两条对角线互相平分的四边形是平行四边形","22.2 平行四边形的判定"],["22.3 三角形的中位线","22.2 平行四边形的判定"],["矩形的性质定理","22.4 矩形"],["矩形的判定定理","22.4 矩形"],["菱形的性质定理","22.5 菱形"],["菱形的判定定理","22.5 菱形"],["22.6 正方形","22.5 菱形"],["22.7 多边形的内角和与外角和","22.5 菱形"],["回顾与反思","22.5 菱形"]]}],"src":"627"},{"g":9,"t":"上","ver":"现行","stage":"初中","u":[{"n":"第二十三章 数据分析","l":[["算术平均数","23.1 平均数与加权平均数"],["加权平均数","23.1 平均数与加权平均数"],["多次估测数据的平均值降低结果的不确定性","23.1 平均数与加权平均数"],["中位数和众数的概念","23.2 中位数与众数"],["中位数和众数的应用","23.2 中位数与众数"],["方差的概念","23.3 方差"],["关于方差的实际问题","23.3 方差"],["23.4 用样本估计总体","23.3 方差"],["回顾与反思","23.3 方差"]]},{"n":"第二十四章 一元二次方程","l":[["24.1 一元二次方程"],["配方法","24.2 解一元二次方程"],["公式法","24.2 解一元二次方程"],["因式分解法","24.2 解一元二次方程"],["24.3 一元二次方程根与系数的关系","24.2 解一元二次方程"],["运用一元二次方程解决图形面积问题","24.4 一元二次方程的应用"],["运用一元二次方程解决增长率的问题","24.4 一元二次方程的应用"],["运用一元二次方程解决较复杂的实际问题","24.4 一元二次方程的应用"],["回顾与反思","24.4 一元二次方程的应用"]]},{"n":"第二十五章 图形的相似","l":[["25.1 比例线段"],["平行线分线段成比例","25.2 平行线分线段成比例"],["三角形中的平行线分线段成比例","25.2 平行线分线段成比例"],["25.3 相似三角形","25.2 平行线分线段成比例"],["两角对应相等的两个三角形相似","25.4 相似三角形的判定"],["两边对应成比例且夹角相等的两个三角形相似","25.4 相似三角形的判定"],["三条边对应成比例的两个三角形相似","25.4 相似三角形的判定"],["相似三角形对应高/中线/角平分线的比等于相似比","25.5 相似三角形的性质"],["相似三角形周长比等于相似比，面积比等于相似比平方","25.5 相似三角形的性质"],["25.6 相似三角形的应用","25.5 相似三角形的性质"],["相似多边形","25.7 相似多边形和图形的位似"],["图形的位似","25.7 相似多边形和图形的位似"],["回顾与反思","25.7 相似多边形和图形的位似"]]},{"n":"第二十六章 解直角三角形","l":[["正切","26.1 锐角三角函数"],["正弦和余弦","26.1 锐角三角函数"],["26.2 锐角三角函数的计算","26.1 锐角三角函数"],["26.3 解直角三角形","26.1 锐角三角函数"],["26.4 解直角三角形的应用","26.1 锐角三角函数"],["测量电视转播塔的高度","数学活动"],["回顾与反思","数学活动"]]},{"n":"第二十七章 反比例函数","l":[["27.1 反比例函数"],["反比例函数的图像","27.2 反比例函数的图象与性质"],["反比例函数的性质","27.2 反比例函数的图象与性质"],["27.3 反比例函数的应用","27.2 反比例函数的图象与性质"],["回顾与反思","27.2 反比例函数的图象与性质"]]},{"n":"第二十八章 圆","l":[["28.1 圆的概念及性质"],["28.2 过三点的圆"],["圆心角的性质","28.3 圆心角与圆周角"],["圆心角和圆周角的关系","28.3 圆心角与圆周角"],["同弧所对的圆周角相等，圆的内接四边形的对角互补","28.3 圆心角与圆周角"],["28.4 垂径定理","28.3 圆心角与圆周角"],["28.5 弧长和扇形面积的计算","28.3 圆心角与圆周角"],["回顾与反思","28.3 圆心角与圆周角"]]}],"src":"628"},{"g":9,"t":"下","ver":"现行","stage":"初中","u":[{"n":"第二十九章 直线与圆的位置关系","l":[["29.1 点与圆的位置关系"],["29.2 直线与圆的位置关系"],["29.3 切线的性质和判定"],["29.4 切线长定理"],["29.5 正多边形与圆"],["回顾与反思"]]},{"n":"第三十章 二次函数","l":[["30.1 二次函数"],["二次函数y=ax2的图像和性质","30.2 二次函数的图像和性质"],["二次函数y=a(x-h)2+k的图像和性质","30.2 二次函数的图像和性质"],["二次函数y=ax2+bx+c的图像和性质","30.2 二次函数的图像和性质"],["30.3 由不共线三点的坐标确定二次函数","30.2 二次函数的图像和性质"],["二次函数的一般应用","30.4 二次函数的应用"],["二次函数求实际问题中的最值","30.4 二次函数的应用"],["已知函数值求自变量","30.4 二次函数的应用"],["30.5 二次函数与一元二次方程的关系","30.4 二次函数的应用"],["回顾与反思","30.4 二次函数的应用"]]},{"n":"第三十一章 随机事件的概率","l":[["31.1 确定事件和随机事件"],["概率的含义","31.2 随机事件的概率"],["通过游戏进一步理解概率的意义","31.2 随机事件的概率"],["频率的稳定性","31.3 用频率估计概率"],["频率与概率的关系","31.3 用频率估计概率"],["列表法","31.4 用列举法求简单事件的概率"],["树形图法","31.4 用列举法求简单事件的概率"],["回顾与反思","31.4 用列举法求简单事件的概率"]]},{"n":"第三十二章 投影与视图","l":[["32.1 投影"],["简单物体的视图","32.2 视图"],["组合体的视图","32.2 视图"],["由视图描述几何体","32.2 视图"],["32.3 直棱柱和圆锥的侧面展开图","32.2 视图"],["回顾与反思","32.2 视图"]]}],"src":"629"}],"eng":[{"g":3,"t":"上","ver":"2024","stage":"小学","u":[{"n":"Unit 1 Hello!","l":[["Lesson 1 Hello!"],["Lesson 2 How are you?"],["Lesson 3 Good morning!"],["Lesson 4 Nice to meet you."],["Unit review"]]},{"n":"Unit 2 My school","l":[["Lesson 1 This is my school."],["Lesson 2 In the classroom"],["Lesson 3 In the library"],["Lesson 4 Fun with letters"],["Unit review"]]},{"n":"Unit 3 Colours and letters","l":[["Lesson 1 Fun with colours"],["Lesson 2 What colour is it?"],["Lesson 3 Letters all around"],["Lesson 4 My letter book"],["Unit review"]]},{"n":"Unit 4 My friends","l":[["Lesson 1 This is my friend."],["Lesson 2 Friends share."],["Lesson 3 Story: Don't worry."],["Lesson 4 We are friends."],["Unit review"]]},{"n":"Unit 5 About me","l":[["Lesson 1 Let's make a robot!"],["Lesson 2 Look at my face."],["Lesson 3 Story: It's OK to be different."],["Lesson 4 This is me!"],["Unit review"]]},{"n":"Unit 6 My family","l":[["Lesson 1 Li Ming's family"],["Lesson 2 Jenny's family"],["Lesson 3 Story: A happy family"],["Lesson 4 I love my family."],["Unit review"]]}],"src":"2588"},{"g":3,"t":"下","ver":"2024","stage":"小学","u":[{"n":"Unit 1 Food we like","l":[["Lesson1 What do you like?"],["Lesson2 At the fruit shop"],["Lesson3 Where is the fruit from?"],["Lesson4 My favourite food"],["Again, please!"]]},{"n":"Unit 2 A healthy diet","l":[["Lesson1 What do you like for breakfast?"],["Lesson2 Would you like some noodles?"],["Lesson3 We need a healthy diet."],["Lesson4 Three meals a day"],["Again, please!"]]},{"n":"Unit 3 I can do it!","l":[["Lesson1 In the morning"],["Lesson2 In the evening"],["Lesson3 All done!"],["Lesson4 I'm clean."],["Again, please!"]]},{"n":"Unit 4 On the farm","l":[["Lesson1 Welcome to the farm!"],["Lesson2 How many ducks?"],["Lesson3 The wolf and the little sheep"],["Lesson4 I like all farm animals."],["Again, please!"]]},{"n":"Unit 5 At the zoo","l":[["Lesson1 The zoo is fun."],["Lesson2 What do they eat?"],["Lesson3 A lion at the zoo"],["Lesson4 My favourite animal"],["Again, please!"]]},{"n":"Unit 6 My day","l":[["Lesson1 Days of the week"],["Lesson2 It's a school day."],["Lesson3 A nice week"],["Lesson4 My Sunday"],["Again, please!"]]}],"src":"2589"}]}</script>
+<script>
+/* ==================== 基础 ==================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const CN_NUM = ['零','一','二','三','四','五','六','七','八','九','十'];
+function cnNum(n) {
+  n = +n;
+  if (n <= 9) return CN_NUM[n];
+  if (n === 10) return '十';
+  if (n < 20) return '十' + CN_NUM[n - 10];
+  return CN_NUM[Math.floor(n / 10)] + '十' + (n % 10 ? CN_NUM[n % 10] : '');
+}
+
+let COURSE = JSON.parse($('#courseData').textContent);
+const SUBJECTS = { math: '数学', eng: '英语' };
+
+/* 补充目录（本地覆盖） */
+const TOC_KEY = 'jx_toc_extra_v1';
+function loadExtraToc() {
+  try { return JSON.parse(localStorage.getItem(TOC_KEY) || '{}'); } catch (e) { return {}; }
+}
+function applyExtraToc() {
+  const extra = loadExtraToc();
+  Object.keys(extra).forEach(k => {
+    const [sub, g, t] = k.split('|');
+    const vol = { g: +g, t, ver: '自定义', stage: +g >= 7 ? '初中' : '小学', u: extra[k] };
+    COURSE[sub] = (COURSE[sub] || []).filter(v => !(v.g === +g && v.t === t));
+    COURSE[sub].push(vol);
+    COURSE[sub].sort((a, b) => (a.g - b.g) || (a.t === '上' ? -1 : 1));
+  });
+}
+applyExtraToc();
+
+/* ==================== 配置 ==================== */
+const CFG_KEY = 'jx_cfg_v1';
+const REC_KEY = 'jx_records_v1';
+const PROG_KEY = 'jx_progress_v1';
+const DEFAULT_CFG = {
+  engine: 'demo', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', apiKey: '',
+  requestMode: 'direct', proxyUrl: 'http://127.0.0.1:8787/api/chat',
+  rate: 1.0, voiceURI: '', asrEnabled: true, echoGuard: true, ttsEngine: 'human'
+};
+let cfg = Object.assign({}, DEFAULT_CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}'));
+if (location.port === '8787' && !localStorage.getItem(CFG_KEY)) cfg.requestMode = 'proxy';
+const saveCfg = () => localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+
+/* ==================== 状态 ==================== */
+const app = {
+  view: 'catalog',
+  sel: { subject: 'math', grade: 5, term: '上' },
+  lessonCtx: null,          // {subject, grade, term, unit, unitIdx, lesson, lessonIdx}
+  plan: null,
+  planMode: 'lesson',       // lesson | problem
+  step: 0, sent: 0, token: 0, speaking: false,
+  listening: false, listenMode: 'idle',
+  recentSpoken: [], stream: null, facing: 'environment'
+};
+
+/* ==================== 目录：渲染 ==================== */
+function volumesOf(sub) { return COURSE[sub] || []; }
+function gradesOf(sub) { return [...new Set(volumesOf(sub).map(v => v.g))].sort((a, b) => a - b); }
+function findVol(sub, g, t) { return volumesOf(sub).find(v => v.g === +g && v.t === t); }
+
+function renderCatalog() {
+  // 学科
+  const subs = Object.keys(SUBJECTS).filter(k => volumesOf(k).length);
+  $('#subjectChips').innerHTML = subs.map(k =>
+    `<button class="pick ${app.sel.subject === k ? 'on' : ''}" data-sub="${k}">${SUBJECTS[k]}</button>`).join('');
+  if (!subs.includes(app.sel.subject) && subs.length) app.sel.subject = subs[0];
+
+  // 年级
+  const gs = gradesOf(app.sel.subject);
+  if (gs.length && !gs.includes(app.sel.grade)) app.sel.grade = gs[0];
+  $('#gradeChips').innerHTML = gs.map(g =>
+    `<button class="pick small ${app.sel.grade === g ? 'on' : ''}" data-grade="${g}">${cnNum(g)}年级</button>`).join('');
+
+  // 册次
+  const ts = volumesOf(app.sel.subject).filter(v => v.g === app.sel.grade).map(v => v.t);
+  if (ts.length && !ts.includes(app.sel.term)) app.sel.term = ts[0];
+  $('#termChips').innerHTML = ['上', '下'].map(t =>
+    `<button class="pick small ${app.sel.term === t ? 'on' : ''}" data-term="${t}" ${ts.includes(t) ? '' : 'disabled'}>${t}册</button>`).join('');
+
+  const vol = findVol(app.sel.subject, app.sel.grade, app.sel.term);
+  const prog = loadProgress();
+  $('#volTitle').innerHTML = `${SUBJECTS[app.sel.subject]} · ${cnNum(app.sel.grade)}年级${app.sel.term}册<small>${vol ? '冀教版' + (vol.ver === '2024' ? '（2024 新版）' : vol.ver === '自定义' ? '（自定义目录）' : '') : ''}</small>`;
+
+  if (!vol) {
+    $('#volMeta').textContent = '';
+    $('#volStat').textContent = '';
+    $('#unitList').innerHTML = `<div class="empty">这一册的目录还没有收录，可以用「设置 → 补充教材目录」粘进来</div>`;
+    return;
+  }
+  const totalL = vol.u.reduce((s, u) => s + u.l.length, 0);
+  const doneL = vol.u.reduce((s, u) => s + u.l.filter((l, i) =>
+    prog[progKey({ subject: app.sel.subject, grade: app.sel.grade, term: app.sel.term, unitIdx: vol.u.indexOf(u), lessonIdx: i })]).length, 0);
+  $('#volStat').innerHTML = `共 <b>${vol.u.length}</b> 个单元 · <b>${totalL}</b> 课时 · 已学 <b>${doneL}</b>`;
+
+  $('#unitList').innerHTML = vol.u.map((u, ui) => `
+    <section class="unit ${ui === 0 ? 'open' : ''}" data-ui="${ui}">
+      <header>
+        <span class="idx">${unitShort(u.n, ui)}</span>
+        <h3>${esc(unitClean(u.n))}</h3>
+        <span class="cnt">${u.l.length} 课时</span>
+        <span class="caret">▾</span>
+      </header>
+      <div class="lessons">
+        ${u.l.map((l, li) => {
+          const key = progKey({ subject: app.sel.subject, grade: app.sel.grade, term: app.sel.term, unitIdx: ui, lessonIdx: li });
+          return `<button class="lrow" data-ui="${ui}" data-li="${li}">
+            <span class="no">${li + 1}</span>
+            <span class="nm">${esc(l[0])}</span>
+            ${l[1] ? `<span class="sec">${esc(l[1])}</span>` : ''}
+            ${prog[key] ? '<span class="badge">已学</span>' : ''}
+            <span class="go">上课 →</span>
+          </button>`;
+        }).join('')}
+      </div>
+    </section>`).join('');
+}
+
+function unitShort(name, i) {
+  const m = String(name).match(/^([一二三四五六七八九十百]+|\d+|第[一二三四五六七八九十百\d]+)/);
+  if (/^Unit/i.test(name)) return (name.match(/\d+/) || [i + 1])[0];
+  if (m && /^[一二三四五六七八九十百]+$/.test(m[1])) return m[1];
+  if (m && /^第/.test(m[1])) return m[1].replace(/^第/, '').replace(/[章单元].*$/, '');
+  return String(i + 1);
+}
+function unitClean(name) {
+  return String(name).replace(/^([一二三四五六七八九十百]{1,3}|\d+)[ 、．.]\s*/, '').replace(/^第[一二三四五六七八九十百\d]+[章单元][ 、]?/, '');
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* ==================== 进度 ==================== */
+function progKey(c) { return [c.subject, c.grade, c.term, c.unitIdx, c.lessonIdx].join('|'); }
+function loadProgress() { try { return JSON.parse(localStorage.getItem(PROG_KEY) || '{}'); } catch (e) { return {}; } }
+function markProgress(c) {
+  const p = loadProgress();
+  p[progKey(c)] = Date.now();
+  localStorage.setItem(PROG_KEY, JSON.stringify(p));
+}
+
+/* ==================== 目录：交互 ==================== */
+function bindCatalog() {
+  $('#subjectChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-sub]'); if (!b) return;
+    app.sel.subject = b.dataset.sub;
+    app.sel.grade = gradesOf(app.sel.subject)[0] || 1;
+    app.sel.term = '上';
+    clearSearch();
+    renderCatalog();
+  });
+  $('#gradeChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-grade]'); if (!b) return;
+    app.sel.grade = +b.dataset.grade;
+    app.sel.term = '上';
+    clearSearch();
+    renderCatalog();
+  });
+  $('#termChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-term]'); if (!b || b.disabled) return;
+    app.sel.term = b.dataset.term;
+    clearSearch();
+    renderCatalog();
+  });
+  $('#unitList').addEventListener('click', e => {
+    const row = e.target.closest('.lrow');
+    if (row) { openLesson(+row.dataset.ui, +row.dataset.li); return; }
+    const head = e.target.closest('.unit > header');
+    if (head) head.parentElement.classList.toggle('open');
+  });
+
+  let timer = null;
+  $('#searchInput').addEventListener('input', e => {
+    clearTimeout(timer);
+    const q = e.target.value.trim();
+    timer = setTimeout(() => doSearch(q), 180);
+  });
+  $('#searchRes').addEventListener('click', e => {
+    const it = e.target.closest('.sr-item'); if (!it) return;
+    app.sel.subject = it.dataset.sub; app.sel.grade = +it.dataset.g; app.sel.term = it.dataset.t;
+    clearSearch(); renderCatalog();
+    openLesson(+it.dataset.ui, +it.dataset.li);
+  });
+  $('#resumeCard').addEventListener('click', () => {
+    const last = lastLearned();
+    if (last) { app.sel.subject = last.subject; app.sel.grade = last.grade; app.sel.term = last.term; openLesson(last.unitIdx, last.lessonIdx); }
+  });
+}
+
+function clearSearch() {
+  $('#searchInput').value = '';
+  $('#searchRes').classList.add('hidden');
+  $('#searchRes').innerHTML = '';
+  $('#unitList').classList.remove('hidden');
+}
+
+function doSearch(q) {
+  const box = $('#searchRes');
+  if (!q) { box.classList.add('hidden'); box.innerHTML = ''; $('#unitList').classList.remove('hidden'); return; }
+  const hits = [];
+  Object.keys(COURSE).forEach(sub => {
+    COURSE[sub].forEach(v => {
+      v.u.forEach((u, ui) => {
+        u.l.forEach((l, li) => {
+          if ((l[0] + ' ' + (l[1] || '') + ' ' + u.n).toLowerCase().includes(q.toLowerCase())) {
+            hits.push({ sub, g: v.g, t: v.t, ui, li, name: l[0], unit: unitClean(u.n) });
+          }
+        });
+      });
+    });
+  });
+  $('#unitList').classList.add('hidden');
+  box.classList.remove('hidden');
+  if (!hits.length) { box.innerHTML = `<div class="empty">没找到「${esc(q)}」，换个关键词试试</div>`; return; }
+  box.innerHTML = `<h4>找到 ${hits.length} 个课时</h4>` + hits.slice(0, 30).map(h => `
+    <div class="sr-item" data-sub="${h.sub}" data-g="${h.g}" data-t="${h.t}" data-ui="${h.ui}" data-li="${h.li}">
+      <b>${esc(h.name)}</b>
+      <span>${SUBJECTS[h.sub]} · ${cnNum(h.g)}年级${h.t}册 · ${esc(h.unit)}</span>
+    </div>`).join('');
+}
+
+function lastLearned() {
+  const list = loadRecords();
+  if (!list.length) return null;
+  const r = list[0];
+  return r.ctx || null;
+}
+function renderResume() {
+  const last = lastLearned();
+  if (!last) return;
+  $('#resumeText').textContent = `${SUBJECTS[last.subject]} ${cnNum(last.grade)}年级${last.term}册 · ${last.lessonName || ''}`;
+  $('#resumeCard').classList.remove('hidden');
+}
+
+/* ==================== 进入 / 退出上课 ==================== */
+function openLesson(ui, li) {
+  const vol = findVol(app.sel.subject, app.sel.grade, app.sel.term);
+  const unit = vol && vol.u[ui];
+  const lesson = unit && unit.l[li];
+  if (!lesson) { toast('没找到这个课时'); return; }
+
+  app.lessonCtx = {
+    subject: app.sel.subject, grade: app.sel.grade, term: app.sel.term,
+    unitName: unit.n, unitClean: unitClean(unit.n), unitIdx: ui,
+    lessonName: lesson[0], sec: lesson[1] || '', lessonIdx: li
+  };
+  app.plan = null; app.step = 0; app.sent = 0; app.planMode = 'lesson';
+
+  $('#viewCatalog').classList.add('hidden');
+  $('#viewClass').classList.remove('hidden');
+  app.view = 'class';
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+
+  $('#lessonName').textContent = app.lessonCtx.lessonName;
+  const pn = $('#padName');
+  if (pn) pn.textContent = `小智 AI 学习机 · ${SUBJECTS[app.sel.subject]} ${cnNum(app.sel.grade)}年级${app.sel.term}册`;
+  $('#crumbPath').innerHTML = `冀教版 · ${SUBJECTS[app.sel.subject]} · <b>${cnNum(app.sel.grade)}年级${app.sel.term}册</b> · ${esc(app.lessonCtx.unitClean)}`;
+  $('#stateText').textContent = '点「讲这一课」，我按教材给你讲';
+  $('#talks').innerHTML = `
+    <div class="talk sys"><p>已进入这一课</p></div>
+    <div class="talk teacher"><div class="who">小智老师</div>
+    <p>好，我们上「${esc(app.lessonCtx.lessonName)}」这一课。你点下面的「▶ 讲这一课」，我就按教材的顺序一步一步讲；作业里有不会的题，也可以直接拍给我，我用这一课的方法帮你算。</p></div>`;
+  $('#board').innerHTML = `
+    <div class="know"><span>${esc(app.lessonCtx.unitClean)}</span><span>${cnNum(app.sel.grade)}年级${app.sel.term}册</span>${app.lessonCtx.sec ? `<span>${esc(app.lessonCtx.sec)}</span>` : ''}</div>
+    <div class="empty" style="padding:18px 6px">点「▶ 讲这一课」生成本课的学习目标和讲解步骤</div>`;
+  $('#progressBar').style.width = '0%';
+  app._demoKey = null;
+  const bay = $('#demoBay');
+  if (bay) bay.innerHTML = `<svg viewBox="0 0 480 300" class="sc sc-card">
+      <g opacity=".5"><rect x="58" y="96" width="364" height="46" rx="14" fill="#faf9f5" stroke="#eee9dd"/>
+      <rect x="58" y="156" width="364" height="46" rx="14" fill="#faf9f5" stroke="#eee9dd"/>
+      <rect x="58" y="216" width="240" height="46" rx="14" fill="#faf9f5" stroke="#eee9dd"/></g>
+      <text x="240" y="72" text-anchor="middle" class="lbl" fill="#9aa3bd">讲课时，这里会随每一步自动画图演示</text>
+    </svg>`;
+  if ($('#demoCap')) $('#demoCap').innerHTML = '点「▶ 讲这一课」，老师会边讲边在这里<b>画图演示</b>';
+  voiceBar('', asrBroken ? '语音用不了时可以直接在下面打字问我' : '点「▶ 讲这一课」，开讲后你直接说话就能打断我、问我问题');
+  setView('idle');
+  renderResume();
+}
+
+function backToCatalog() {
+  cancelSpeech(); stopASR();
+  app.view = 'catalog';
+  $('#viewClass').classList.add('hidden');
+  $('#viewCatalog').classList.remove('hidden');
+  renderCatalog();
+  renderResume();
+  window.scrollTo({ top: 0 });
+}
+
+/* ==================== 视图状态 ==================== */
+const STATE_TEXT = {
+  idle: '点「讲这一课」开始', teaching: '正在讲解', interrupted: '已暂停，我在听你说',
+  answering: '老师在想怎么讲清楚', done: '这一课讲完了', analyzing: '老师正在看题…'
+};
+function setView(v, extra) {
+  app.view = v;
+  const map = {
+    idle: [true, false, false],
+    teaching: [false, true, false],
+    interrupted: [false, false, true],
+    answering: [false, true, true],
+    done: [true, false, false],
+    analyzing: [false, true, false]
+  };
+  const [teachOn, intOn, resumeOn] = map[v] || map.idle;
+  $('#btnTeach').disabled = !teachOn;
+  $('#btnShoot').disabled = v === 'analyzing';
+  $('#btnInterrupt').disabled = !intOn;
+  $('#btnResume').style.display = resumeOn ? 'inline-flex' : 'none';
+  $('#pausedFlag').classList.toggle('on', v === 'interrupted' || v === 'answering');
+  $('#stateText').textContent = extra || STATE_TEXT[v] || '';
+  $('#btnAsk').disabled = !app.plan || v === 'analyzing';
+  renderProgress(); renderSteps(); syncStage(v);
+}
+
+/* ==================== 讲课舞台：老师与动态演示 ==================== */
+function syncStage(v) {
+  const stage = $('#stageCard');
+  const bay = $('#teacherBay');
+  if (!stage || !bay) return;
+  stage.classList.toggle('on-air', v === 'teaching' || v === 'answering' || v === 'analyzing');
+  stage.classList.toggle('paused', v === 'interrupted');
+  const tagMap = {
+    idle: 'AI 老师 · 待开始', teaching: 'AI 老师 · 正在讲课', analyzing: 'AI 老师 · 正在看题',
+    interrupted: 'AI 老师 · 已暂停', answering: 'AI 老师 · 在给你解释', done: 'AI 老师 · 这一课讲完了'
+  };
+  $('#stageTag').textContent = tagMap[v] || tagMap.idle;
+  const step = app.plan && app.plan.steps[app.step];
+  const hint = $('#stageHint');
+  if (hint) {
+    const total = app.plan ? app.plan.steps.length : 0;
+    hint.textContent = (v === 'teaching' || v === 'interrupted' || v === 'answering') && step
+      ? `第 ${app.step + 1}/${total} 步 · ${step.title || ''}` : (v === 'analyzing' ? '正在识别你的题目…' : '');
+  }
+  bay.classList.toggle('thinking', v === 'interrupted' || v === 'answering');
+  bay.classList.toggle('done', v === 'done');
+  if (v !== 'teaching' && v !== 'answering') bay.classList.remove('speaking');
+  const demoFrame = $('#demoBay');
+  if (demoFrame) demoFrame.classList.toggle('paused', v === 'interrupted');
+}
+function setTeacherSpeaking(on) {
+  const bay = $('#teacherBay');
+  if (!bay) return;
+  if (on) bay.classList.add('speaking');
+  else if (app.view !== 'answering') bay.classList.remove('speaking');
+}
+
+/* 自适应宽度的要点胶囊 */
+function svgTextW(t, fs) {
+  let w = 0;
+  for (const ch of String(t)) {
+    w += /[\u4e00-\u9fa5\u3000-\u303f\uff00-\uffef]/.test(ch) ? fs : fs * 0.56;
+  }
+  return w;
+}
+/* 自适应宽度的要点胶囊 */
+function pillSvg(cls, text, cy, h) {
+  const t = String(text || '').trim();
+  let fs = 22;
+  while (fs > 12 && svgTextW(t, fs) > 380) fs -= 1;
+  const tw = svgTextW(t, fs);
+  const w = Math.min(410, Math.max(150, tw + 40));
+  const hh = h || (fs + 16);
+  const x = 240 - w / 2, y = cy - hh / 2;
+  return `<g class="${cls}"><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${hh}" rx="${(hh / 2).toFixed(1)}" fill="#eef1ff" stroke="#d8dcff"/>
+    <text x="240" y="${(cy + fs * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#2b34a8" class="demo-board">${esc(t)}</text></g>`;
+}
+
+/* —— 场景一：几何「拼一拼」（三角形 → 平行四边形）—— */
+function shortBoard(step) {
+  const t = String(step.board || '').split(/[，,；;。\n]/)[0].trim();
+  return t.length > 14 ? t.slice(0, 14) : t;
+}
+function sceneGeom(step) {
+  const board = esc(shortBoard(step) || '底 × 高 ÷ 2');
+  return {
+    cap: `把不会算的图形，<b>拼成会算的</b>：两个完全一样的三角形 → 一个平行四边形`,
+    html: `<svg viewBox="0 0 480 300" class="sc sc-geom">
+      <g opacity=".55">
+        ${Array.from({length:9},(_,i)=>`<line x1="${30+i*50}" y1="60" x2="${30+i*50}" y2="260" stroke="#eef0f7" stroke-width="1"/>`).join('')}
+        ${Array.from({length:5},(_,i)=>`<line x1="20" y1="${60+i*50}" x2="460" y2="${60+i*50}" stroke="#eef0f7" stroke-width="1"/>`).join('')}
+      </g>
+      <g class="tri tri-a"><polygon points="30,90 390,250 90,250" fill="#cfe0ff" stroke="#7f9bf0" stroke-width="2.5"/></g>
+      <g class="tri tri-b"><polygon points="30,90 390,250 330,90" fill="#ffe0c2" stroke="#f0a35f" stroke-width="2.5"/></g>
+      <line class="seam" x1="30" y1="90" x2="390" y2="250" stroke="#5a6bd8" stroke-width="2" stroke-dasharray="6 5"/>
+      <g class="beam">
+        <line x1="90" y1="250" x2="390" y2="250" stroke="#2b34a8" stroke-width="4" stroke-linecap="round"/>
+        <text x="240" y="276" text-anchor="middle" class="lbl">底 a</text>
+        <line x1="44" y1="90" x2="44" y2="250" stroke="#149e6b" stroke-width="3" stroke-dasharray="7 5"/>
+        <text x="30" y="176" text-anchor="end" class="lbl" fill="#0f7a52">高 h</text>
+      </g>
+      ${pillSvg('formula', board, 39)}
+    </svg>`
+  };
+}
+
+/* —— 场景二：天平 / 方程「两边同时变」—— */
+function sceneEq(step) {
+  const board = esc(step.board || 'x = ?');
+  return {
+    cap: `等式就像一架天平：<b>两边同时做同样的事</b>，它才一直是平的`,
+    html: `<svg viewBox="0 0 480 300" class="sc sc-eq">
+      <g stroke="#cfd6ea" stroke-width="2" fill="none">
+        <line x1="70" y1="74" x2="410" y2="74"/>
+        <line x1="240" y1="74" x2="240" y2="238"/>
+        <path d="M210 238h60l-14 18h-32z" fill="#eef1ff" stroke="#cfd6ea"/>
+      </g>
+      <circle cx="240" cy="74" r="6" fill="#5a6bd8"/>
+      <text x="240" y="64" text-anchor="middle" class="lbl" fill="#5a6bd8">=</text>
+      <g class="pan pan-l">
+        <line x1="130" y1="74" x2="70" y2="106" stroke="#cfd6ea" stroke-width="2"/>
+        <line x1="130" y1="74" x2="190" y2="106" stroke="#cfd6ea" stroke-width="2"/>
+        <rect x="56" y="106" width="148" height="52" rx="14" fill="#e8f0ff" stroke="#8fa6e8" stroke-width="2"/>
+        <text x="130" y="139" text-anchor="middle" class="num">3x − 1</text>
+      </g>
+      <g class="pan pan-r">
+        <line x1="350" y1="74" x2="290" y2="106" stroke="#cfd6ea" stroke-width="2"/>
+        <line x1="350" y1="74" x2="410" y2="106" stroke="#cfd6ea" stroke-width="2"/>
+        <rect x="276" y="106" width="148" height="52" rx="14" fill="#fff2e2" stroke="#f0a35f" stroke-width="2"/>
+        <text x="350" y="139" text-anchor="middle" class="num">2x + 7</text>
+      </g>
+      <g class="token"><rect x="292" y="114" width="52" height="36" rx="10" fill="#fff" stroke="#f0a35f" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="318" y="138" text-anchor="middle" class="num" fill="#c2711f">2x</text></g>
+      <text x="318" y="196" text-anchor="middle" class="muted">移到左边要变号</text>
+      ${pillSvg('res', board, 231)}
+    </svg>`
+  };
+}
+
+/* —— 场景三：英语「词卡」—— */
+function sceneWord(step) {
+  const raw = String(step.board || '').trim();
+  const parts = raw.split(/[=＝：:]/).map(t => t.trim()).filter(Boolean);
+  let main = parts[0] || 'Hello!';
+  let sub = parts[1] || '';
+  if (main.length > 40) main = main.slice(0, 40);
+  const fs = main.length <= 6 ? 44 : main.length <= 10 ? 36 : main.length <= 15 ? 28 : main.length <= 20 ? 23 : 20;
+  const per = Math.max(6, Math.floor(320 / (fs * 0.58)));
+  const lines = [];
+  for (let i = 0; i < main.length && lines.length < 2; i += per) lines.push(main.slice(i, i + per));
+  const lh = Math.round(fs * 1.24);
+  const y0 = sub ? 134 - ((lines.length - 1) * lh) / 2 : 140 - ((lines.length - 1) * lh) / 2;
+  const tspans = lines.map((l, i) => `<tspan x="240" y="${Math.round(y0 + i * lh)}">${esc(l)}</tspan>`).join('');
+  const subY = Math.round(y0 + (lines.length - 1) * lh + 34);
+  return {
+    cap: `跟着读一遍，<b>单词和句型一起记</b>${sub ? '：' + esc(sub) : ''}`,
+    html: `<svg viewBox="0 0 480 300" class="sc sc-word">
+      <defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff5e8"/><stop offset="1" stop-color="#ffe9d4"/></linearGradient></defs>
+      <g class="card" style="animation-delay:.15s">
+        <rect x="66" y="62" width="348" height="136" rx="22" fill="url(#wg)" stroke="#f0a35f" stroke-width="2.5"/>
+        <text text-anchor="middle" font-size="${fs}" font-weight="800" fill="#b45309">${tspans}</text>
+        ${sub ? `<text x="240" y="${subY}" text-anchor="middle" class="lbl" fill="#8a6a4a">${esc(sub)}</text>` : ''}
+      </g>
+      <g class="sound">
+        <rect x="150" y="216" width="180" height="8" rx="4" fill="#eef0f7"/>
+        <rect class="bar" x="150" y="216" width="180" height="8" rx="4" fill="#8fa6e8"/>
+        <text x="240" y="250" text-anchor="middle" class="muted">大声读三遍，注意重音</text>
+      </g>
+    </svg>`
+  };
+}
+
+/* —— 场景四：通用「要点卡 + 进度环」—— */
+function sceneCard(step, idx, total) {
+  const board = String(step.board || '').trim();
+  const lines = board.split(/[；;｜|]/).map(s => s.trim()).filter(Boolean).slice(0, 3);
+  const pct = total ? Math.round(((idx + 1) / total) * 100) : 0;
+  return {
+    cap: `第 ${idx + 1} 步：<b>${esc(step.title || '')}</b>`,
+    html: `<svg viewBox="0 0 480 300" class="sc sc-card">
+      <g class="ring" transform="translate(240,86)">
+        <circle r="30" fill="none" stroke="#eef0f7" stroke-width="9"/>
+        <circle r="30" fill="none" stroke="#4b5bf5" stroke-width="9" stroke-linecap="round"
+          stroke-dasharray="188" stroke-dashoffset="${188 - 188 * pct / 100}" transform="rotate(-90)" style="animation:none"/>
+        <text x="0" y="7" text-anchor="middle" class="num" fill="#4b5bf5">${pct}%</text>
+      </g>
+      ${(lines.length ? lines : [step.title || '']).map((t, i) => `
+        <g class="row" style="animation-delay:${.25 + i * .22}s">
+          <rect x="58" y="${142 + i * 46}" width="364" height="36" rx="12" fill="${i === 0 ? '#eef1ff' : '#faf9f5'}" stroke="${i === 0 ? '#d8dcff' : '#eee9dd'}"/>
+          <circle cx="80" cy="${160 + i * 46}" r="9" fill="${i === 0 ? '#4b5bf5' : '#d6dae8'}"/>
+          <text x="102" y="${166 + i * 46}" class="lbl">${esc(t)}</text>
+        </g>`).join('')}
+    </svg>`
+  };
+}
+
+/* 判断当前步骤该用哪种演示 */
+function demoType(step) {
+  const subject = app.lessonCtx ? app.lessonCtx.subject : '';
+  if (subject === 'eng') return 'word';
+  const text = `${step.title} ${step.board} ${app.lessonCtx ? app.lessonCtx.unitClean : ''}`;
+  if (/三角形|平行四边形|梯形|多边形|面积|图形|角|圆|周长|体积|长方|正方|对称|平移|旋转/.test(text)) return 'geom';
+  if (/方程|等式|天平|移项|解未知|未知数|解的/.test(text)) return 'eq';
+  return 'card';
+}
+/* 按当前步骤选场景并播放；同类场景不重绘，只更新板书与文案 */
+function renderDemo(force) {
+  const frame = $('#demoBay');
+  if (!frame) return;
+  const step = app.plan && app.plan.steps[app.step];
+  if (!step) { frame.classList.remove('paused'); return; }
+
+  const type = demoType(step);
+  const lessonKey = app.lessonCtx ? `${app.lessonCtx.subject}${app.lessonCtx.grade}${app.lessonCtx.term}${app.lessonCtx.lessonName}` : '';
+  const key = (type === 'card' || type === 'word') ? `${lessonKey}|${type}|${app.step}` : `${lessonKey}|${type}`;
+  if (!force && app._demoKey === key) { syncDemoText(step, type); return; }
+  app._demoKey = key;
+
+  const scene = type === 'word' ? sceneWord(step)
+    : type === 'geom' ? sceneGeom(step)
+    : type === 'eq' ? sceneEq(step)
+    : sceneCard(step, app.step, app.plan.steps.length);
+
+  frame.innerHTML = scene.html;
+  $('#demoCap').innerHTML = scene.cap;
+  app._demoBoard = type === 'word' ? '' : String(step.board || '');
+  const bub = $('#tBubble');
+  if (bub && !app.speaking) bub.textContent = `这一步：${step.title || ''}`;
+}
+/* 同步板书与字幕（不重播入场动画） */
+function syncDemoText(step, type) {
+  const cap = $('#demoCap');
+  if (cap) {
+    cap.innerHTML = type === 'word'
+      ? `跟着读一遍，<b>单词和句型一起记</b>`
+      : `${(step.title || '').trim()}：<b>${esc((step.board || '').slice(0, 34))}</b>`;
+  }
+  const t = document.querySelector('#demoBay .demo-board');
+  if (t) {
+    const next = shortBoard(step);
+    if (next && t.textContent !== next) updatePill(t.parentNode, next);
+  }
+}
+/* 原地更新胶囊：重算字号与宽度，避免长文案溢出 */
+function updatePill(g, text) {
+  if (!g) return;
+  const rect = g.querySelector('rect'), tx = g.querySelector('text');
+  if (!rect || !tx) return;
+  const s = String(text || '').trim();
+  if (!s) return;
+  let fs = 22;
+  while (fs > 12 && svgTextW(s, fs) > 380) fs -= 1;
+  const w = Math.min(410, Math.max(150, svgTextW(s, fs) + 40));
+  const cy = (+rect.getAttribute('y')) + (+rect.getAttribute('height')) / 2;
+  rect.setAttribute('x', (240 - w / 2).toFixed(1));
+  rect.setAttribute('width', w.toFixed(1));
+  tx.setAttribute('font-size', fs);
+  tx.setAttribute('y', (cy + fs * 0.36).toFixed(1));
+  tx.textContent = s;
+  tx.classList.remove('beat'); void tx.getBBox(); tx.classList.add('beat');
+}
+function renderProgress() {
+  const bar = $('#progressBar');
+  if (!app.plan || !app.plan.steps.length) { bar.style.width = '0%'; return; }
+  const total = app.plan.steps.length;
+  let pct = app.view === 'done' ? 100 : Math.round((app.step / total) * 100);
+  if (app.view === 'teaching') pct = Math.round(((app.step + 0.5) / total) * 100);
+  bar.style.width = Math.min(100, pct) + '%';
+}
+function renderBoard() {
+  const box = $('#board');
+  const c = app.lessonCtx;
+  if (!app.plan) {
+    box.innerHTML = c ? `<div class="know"><span>${esc(c.unitClean)}</span><span>${cnNum(c.grade)}年级${c.term}册</span></div>
+      <div class="empty" style="padding:18px 6px">点「▶ 讲这一课」生成本课的学习目标和讲解步骤</div>` : '';
+    return;
+  }
+  const p = app.plan;
+  box.innerHTML = `
+    <div class="know">${(p.knowledge || []).map(k => `<span>${esc(k)}</span>`).join('')}</div>
+    ${p.question ? `<p class="qtext">${esc(p.question)}</p>` : ''}
+    <ol class="steps">
+      ${p.steps.map((s, i) => `<li data-i="${i}"><span class="num">${i + 1}</span>
+        <div><h4>${esc(s.title || '第 ' + (i + 1) + ' 步')}</h4><p>${esc(s.board || '')}</p></div></li>`).join('')}
+    </ol>`;
+  renderSteps();
+  box.scrollTop = 0;
+}
+/* ==================== 课件屏 ==================== */
+function slidePoints(step) {
+  if (!step) return [];
+  const clauses = String(step.say || '').split(/[，。；！？!?、\n]/).map(s => s.trim()).filter(Boolean);
+  const out = [];
+  clauses.forEach(c => {
+    if (out.length >= 3 || c.length < 4) return;
+    out.push(c.length > 26 ? c.slice(0, 25) + '…' : c);
+  });
+  return out;
+}
+function renderSlide() {
+  if (!$('#screenBox')) return;
+  const steps = app.plan ? app.plan.steps : [];
+  const st = steps[app.step];
+  const ctx = app.lessonCtx;
+  const km = $('#scrKm');
+  if (km) km.textContent = ctx
+    ? `课件屏 · ${ctx.subject === 'eng' ? '英语' : '数学'} ${cnNum(ctx.grade)}年级${ctx.term}册`
+    : '课件屏 · 冀教版';
+  const idxEl = $('#scrIdx'), titleEl = $('#scrTitle'), ptsEl = $('#scrPoints');
+  const fEl = $('#scrFormula'), nowEl = $('#scrNow'), dotsEl = $('#scrDots');
+  if (idxEl) idxEl.textContent = st ? `${app.step + 1} / ${steps.length}` : '—';
+  if (titleEl) titleEl.textContent = st ? (st.title || `第 ${app.step + 1} 步`) : '课件会自动翻页';
+  if (ptsEl) ptsEl.innerHTML = st ? slidePoints(st).map(p => `<li>${esc(p)}</li>`).join('') : '';
+  if (fEl) fEl.innerHTML = st && st.board ? `<span>板书</span>${esc(st.board)}` : '';
+  if (nowEl) {
+    const sents = st ? splitSentences(st.say) : [];
+    const cur = sents[Math.min(app.sent || 0, Math.max(0, sents.length - 1))] || '';
+    nowEl.innerHTML = cur ? `正在讲：<b>${esc(cur.length > 30 ? cur.slice(0, 30) + '…' : cur)}</b>` : '';
+  }
+  if (dotsEl) {
+    dotsEl.innerHTML = steps.map((s, i) => `<i class="${i === app.step ? 'on' : (i < app.step ? 'done' : '')}" data-i="${i}" title="${esc(s.title || '')}"></i>`).join('');
+    $$('#scrDots i').forEach(d => d.onclick = () => jumpSlide(+d.dataset.i));
+  }
+  const prev = $('#scrPrev'), next = $('#scrNext');
+  if (prev) prev.disabled = !steps.length || app.step <= 0;
+  if (next) next.disabled = !steps.length || app.step >= steps.length - 1;
+}
+function jumpSlide(i) {
+  if (!app.plan) { toast('先点「▶ 讲这一课」，课件才有内容'); return; }
+  const steps = app.plan.steps;
+  i = Math.max(0, Math.min(steps.length - 1, i));
+  cancelSpeech();
+  app.step = i; app.sent = 0;
+  addTalk('sys', `课件翻到第 ${i + 1} 页「${steps[i].title || ''}」`);
+  setView('interrupted', `课件停在第 ${i + 1} 页 · 说「继续」我就讲这一页`);
+  if (cfg.asrEnabled && !asrBroken) startASR('question');
+}
+
+function renderSteps() {
+  if (!app.plan) return;
+  $$('#board .steps li').forEach((li, i) => {
+    li.classList.remove('active', 'done');
+    if (app.view === 'done' || i < app.step) li.classList.add('done');
+    if (i === app.step && ['teaching', 'interrupted', 'answering'].includes(app.view)) li.classList.add('active');
+  });
+  const a = $('#board .steps li.active');
+  if (a) a.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  renderDemo();
+  renderSlide();
+}
+
+/* ==================== 对话气泡 ==================== */
+function addTalk(role, text, opts = {}) {
+  const talks = $('#talks');
+  if (role === 'teacher' && opts.merge && app._lastTeacher && app._lastTeacher.isConnected) {
+    const p = app._lastTeacher.querySelector('p');
+    p.appendChild(document.createElement('br'));
+    p.appendChild(document.createTextNode(text));
+    app._lastTeacher.classList.toggle('live', !!opts.live);
+    talks.scrollTop = talks.scrollHeight;
+    return app._lastTeacher;
+  }
+  const el = document.createElement('div');
+  el.className = 'talk ' + role + (opts.live ? ' live' : '');
+  if (role === 'teacher') el.innerHTML = `<div class="who">小智老师</div><p>${esc(text)}</p>`;
+  else if (role === 'card') el.innerHTML = `<p>${text}</p>`;
+  else el.innerHTML = `<p>${esc(text)}</p>`;
+  talks.appendChild(el);
+  talks.scrollTop = talks.scrollHeight;
+  app._lastTeacher = role === 'teacher' ? el : null;
+  return el;
+}
+function addTyping() {
+  const talks = $('#talks');
+  const el = document.createElement('div');
+  el.className = 'talk teacher';
+  el.innerHTML = `<div class="who">小智老师</div><p>正在想<span class="typing"><i></i><i></i><i></i></span></p>`;
+  talks.appendChild(el);
+  talks.scrollTop = talks.scrollHeight;
+  return el;
+}
+
+/* ==================== 语音合成 ==================== */
+let voices = [];
+/* 音色打分：在线自然音色 > 微软中文 > 其他 */
+function voiceScore(v) {
+  const n = ((v.name || '') + ' ' + (v.voiceURI || '')).toLowerCase();
+  let s = 0;
+  if (/natural|neural|online/.test(n)) s += 12;
+  if (/xiaoxiao|xiaoyi|yunxi|yunyang|yunjian|xiaomo|xiaorui|晓晓|晓伊|云希|云扬|云健|晓墨|晓睿/.test(n)) s += 8;
+  if (/huihui|yaoyao|kangkang|慧慧|瑶瑶|康康/.test(n)) s += 3;
+  if (/google/.test(n)) s += 4;
+  if (/tingting|meijia|sinji|hanhan|tracy/.test(n)) s += 2;
+  if (v.localService === false) s += 2;
+  return s;
+}
+function zhVoiceRanked() {
+  const zh = voices.filter(v => /^zh|Chinese|中文|普通话/i.test((v.lang || '') + ' ' + (v.name || '')));
+  const list = (zh.length ? zh : voices).slice();
+  if (cfg.voiceURI) {
+    const i = list.findIndex(v => v.voiceURI === cfg.voiceURI);
+    if (i > 0) list.unshift(list.splice(i, 1)[0]);
+  } else {
+    list.sort((a, b) => voiceScore(b) - voiceScore(a));
+  }
+  return list;
+}
+function loadVoices() {
+  voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  const sel = $('#voiceSel');
+  if (!sel) return;
+  const list = zhVoiceRanked();
+  sel.innerHTML = `<option value="">自动（优先自然音色）</option>` + list.map(v => {
+    const tag = /natural|neural|online|xiaoxiao|yunxi|晓晓|云希/i.test(v.name + v.voiceURI) ? '★ 自然' : '';
+    return `<option value="${esc(v.voiceURI)}">${tag ? tag + ' · ' : ''}${esc(v.name)}</option>`;
+  }).join('');
+  if (cfg.voiceURI) sel.value = cfg.voiceURI;
+  const tip = $('#voiceTip');
+  if (tip) {
+    const hasNatural = list.some(v => voiceScore(v) >= 10);
+    tip.textContent = hasNatural
+      ? '已检测到自然音色（★），播报接近真人。'
+      : '这台设备只有基础音色，听起来会偏机械。用 Edge 打开本页并选择带「自然/Online」的音色，会明显更像真人。';
+  }
+}
+function isEnglish(text) {
+  return !/[\u4e00-\u9fa5]/.test(text) && /[a-zA-Z]{2}/.test(text);
+}
+/* 把板书符号改成口语读法，避免机器念成奇怪的符号 */
+function speechize(text) {
+  let t = String(text || '');
+  if (!t) return '';
+  t = t.replace(/[（(【\[「『《]/g, ' ').replace(/[）)】\]」』》]/g, ' ')
+    .replace(/÷/g, '除以').replace(/[×✕✖＊*]/g, '乘')
+    .replace(/[＋+]/g, '加').replace(/[－—–−]/g, '减')
+    .replace(/＝|=/g, '等于')
+    .replace(/[≤]/g, '小于等于').replace(/[≥]/g, '大于等于')
+    .replace(/≈/g, '约等于').replace(/≠/g, '不等于')
+    .replace(/%/g, '百分之').replace(/°/g, '度').replace(/√/g, '根号')
+    .replace(/([0-9])\s*([a-zA-Z])/g, '$1 $2')
+    .replace(/([a-zA-Z])\s*([0-9])/g, '$1 $2')
+    .replace(/([0-9a-zA-Z])\s*[.·]\s*([0-9])/g, '$1点$2')
+    .replace(/[\u2460-\u2473]/g, m => '第' + (m.charCodeAt(0) - 0x2460 + 1) + '点')
+    .replace(/["“”'‘’]/g, '')
+    .replace(/[·•→←↑↓]/g, ' ').replace(/[，,]\s*[，,]+/g, '，')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return t;
+}
+function pickVoice(lang) {
+  if (!voices.length) loadVoices();
+  if (lang === 'en') {
+    return voices.find(v => /^en[-_]US/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang)) || null;
+  }
+  if (cfg.voiceURI) {
+    const v = voices.find(x => x.voiceURI === cfg.voiceURI);
+    if (v) return v;
+  }
+  const ranked = zhVoiceRanked();
+  return ranked[0] || null;
+}
+/* ---------- 真人语音：在线 TTS（真人音色，浏览器直接播放） ---------- */
+let curAudio = null, audioStops = [], ttsDown = false, ttsFails = 0;
+function ttsUrl(text) {
+  const en = isEnglish(text);
+  return `https://fanyi.baidu.com/gettts?lan=${en ? 'en' : 'zh'}&text=${encodeURIComponent(text)}&spd=3&source=web`;
+}
+function ttsChunks(s) {
+  const parts = String(s || '').split(/(?<=[。！？!?；;\n])/).map(x => x.trim()).filter(Boolean);
+  const out = [];
+  parts.forEach(p => {
+    if (p.length > 40) p.split(/(?<=[，,、])/).forEach(x => { if (x.trim()) out.push(x.trim()); });
+    else out.push(p);
+  });
+  return out.length ? out : [String(s || '')];
+}
+function prefetchTTS(url) { try { const a = new Audio(); a.preload = 'auto'; a.src = url; } catch (e) {} }
+function stopAudio() {
+  const list = audioStops.slice(); audioStops = [];
+  list.forEach(fn => { try { fn(); } catch (e) {} });
+  if (curAudio) {
+    const a = curAudio; curAudio = null;
+    try { a.pause(); } catch (e) {}
+    try { a.removeAttribute('src'); a.load(); } catch (e) {}
+  }
+}
+function playClip(url, token, plain) {
+  return new Promise(resolve => {
+    let settled = false;
+    const a = new Audio(url);
+    a.preload = 'auto';
+    try { a.playbackRate = Math.max(.6, Math.min(1.6, cfg.rate || 1)); } catch (e) {}
+    curAudio = a;
+    const fin = r => {
+      if (settled) return; settled = true;
+      clearTimeout(guard);
+      const i = audioStops.indexOf(abort);
+      if (i >= 0) audioStops.splice(i, 1);
+      if (curAudio === a) curAudio = null;
+      app.speaking = false; $('#avatar').classList.remove('speaking'); setTeacherSpeaking(false);
+      if (app.listening) voiceBar('listening', app.listenMode === 'guard' ? '我在讲，你随时开口打断' : '我在听，你直接说');
+      resolve(r);
+    };
+    const abort = () => { try { a.pause(); } catch (e) {} fin('abort'); };
+    audioStops.push(abort);
+    const guard = setTimeout(() => fin('timeout'), Math.max(6000, plain.length * 650));
+    a.onplay = () => {
+      app.speaking = true; $('#avatar').classList.add('speaking'); setTeacherSpeaking(true);
+      const b = $('#tBubble');
+      if (b) b.textContent = plain.length > 52 ? plain.slice(0, 52) + '…' : plain;
+      if (app.listening) voiceBar('speaking', '老师正在讲，你随时喊「等一下」打断');
+    };
+    a.onended = () => fin('ok');
+    a.onerror = () => fin('fail');
+    a.play().then(() => {}).catch(e => fin(e && e.name === 'NotAllowedError' ? 'blocked' : 'fail'));
+  });
+}
+async function humanSay(text, token) {
+  const plain = isEnglish(text) ? text : speechize(text);
+  app.recentSpoken.push(plain);
+  if (app.recentSpoken.length > 6) app.recentSpoken.shift();
+  const chunks = ttsChunks(plain);
+  let okN = 0;
+  for (let i = 0; i < chunks.length; i++) {
+    if (token !== app.token) return;
+    if (i + 1 < chunks.length) prefetchTTS(ttsUrl(chunks[i + 1]));
+    const r = await playClip(ttsUrl(chunks[i]), token, chunks[i]);
+    if (r === 'abort' || token !== app.token) return;
+    if (r === 'ok') { okN++; ttsFails = 0; }
+    else if (r === 'blocked') { break; }   // 浏览器不让自动播放：这一句用离线音色，不算失败
+    else if (r === 'fail' || r === 'timeout') { ttsFails++; if (ttsFails >= 2) { ttsDown = true; break; } }
+    if (i < chunks.length - 1) await sleep(160);
+  }
+  if (!okN && token === app.token) {
+    if (ttsDown) toast('在线真人语音连不上，已临时切回浏览器音色（换网络后刷新页面会再试）', 3400);
+    await browserSay(text, token);
+  }
+}
+function speakText(text, token) {
+  const clean = String(text || '').replace(/[*#`>]/g, '').trim();
+  if (!clean || token !== app.token) return Promise.resolve();
+  if ((cfg.ttsEngine || 'human') === 'human' && !ttsDown) return humanSay(clean, token);
+  return browserSay(clean, token);
+}
+function browserSay(clean, token) {
+  return new Promise(resolve => {
+    if (!('speechSynthesis' in window)) return resolve();
+    if (!clean || token !== app.token) return resolve();
+    const en = isEnglish(clean);
+    const spoken = en ? clean : speechize(clean);
+    const u = new SpeechSynthesisUtterance(spoken || clean);
+    u.lang = en ? 'en-US' : 'zh-CN';
+    u.rate = Math.max(.5, Math.min(2, (cfg.rate || 1) * (en ? .92 : 0.97)));
+    u.pitch = en ? 1 : 1.03;
+    const v = pickVoice(en ? 'en' : 'zh');
+    if (v) u.voice = v;
+    app.recentSpoken.push(clean);
+    if (app.recentSpoken.length > 4) app.recentSpoken.shift();
+    let done = false;
+    const fin = () => {
+      if (done) return; done = true; clearTimeout(guard);
+      app.speaking = false; $('#avatar').classList.remove('speaking'); setTeacherSpeaking(false);
+      if (app.listening) voiceBar('listening', app.listenMode === 'guard' ? '我在讲，你随时开口打断' : '我在听，你直接说');
+      resolve();
+    };
+    const guard = setTimeout(fin, Math.max(3500, clean.length * 400 / (cfg.rate || 1)));
+    u.onend = fin; u.onerror = fin;
+    u.onstart = () => {
+      app.speaking = true; $('#avatar').classList.add('speaking'); setTeacherSpeaking(true);
+      const b = $('#tBubble');
+      if (b) b.textContent = clean.length > 52 ? clean.slice(0, 52) + '…' : clean;
+      if (app.listening) voiceBar('speaking', `老师正在讲，你随时喊「等一下」打断`);
+    };
+    try { if (speechSynthesis.paused) speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) { fin(); }
+  });
+}
+function cancelSpeech() {
+  app.token++; app.speaking = false;
+  stopAudio();
+  $('#avatar').classList.remove('speaking');
+  setTeacherSpeaking(false);
+  try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+}
+function splitSentences(text) {
+  const parts = String(text || '').split(/(?<=[。！？!?；;\n])/).map(s => s.trim()).filter(Boolean);
+  const out = [];
+  parts.forEach(p => {
+    if (p.length > 46) p.split(/(?<=[，,、])/).forEach(x => { if (x.trim()) out.push(x.trim()); });
+    else out.push(p);
+  });
+  return out.length ? out : [String(text || '')];
+}
+
+/* ==================== 语音识别 ==================== */
+const SRClass = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+const INTENT = ['等一下','等一等','等等','停','暂停','别讲','不对','不是','错了','为什么','为啥','不懂','没懂','没听懂','不明白','没明白','再说','重复','重讲','慢点','慢一点','太快','这里','老师','什么意思','没看清'];
+let asrBroken = '';          // 空=可用；否则记录不可用原因，避免无限重启
+let asrQuickEnds = 0;        // 连续“刚开就结束”的次数，用来判断语音服务不可用
+let asrStartedAt = 0;
+let asrRestartTimer = null;
+function voiceBar(state, html) {
+  const bar = $('#voiceBar');
+  if (!bar) return;
+  bar.classList.remove('listening', 'speaking', 'error');
+  if (state) bar.classList.add(state);
+  const t = $('#voiceText');
+  if (t && html != null) t.innerHTML = html;
+  const act = $('#voiceAct');
+  if (act) act.textContent = (app.listening || state === 'listening') ? '关语音' : '开语音';
+}
+function initASR() {
+  if (!SRClass) return null;
+  if (recognition) return recognition;
+  recognition = new SRClass();
+  recognition.lang = 'zh-CN';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.onresult = e => {
+    let interim = '', final = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) final += r[0].transcript; else interim += r[0].transcript;
+    }
+    const heard = (final || interim).trim();
+    if (!heard) return;
+    voiceBar('listening', final ? `听到：<b>${esc(final.trim())}</b>` : `我在听：<b>${esc(heard)}</b>`);
+    if (app.listenMode === 'guard') guardHeard(heard, !!final);
+    else if (app.listenMode === 'question' && final) questionHeard(final.trim());
+  };
+  recognition.onerror = e => {
+    const code = e && e.error;
+    if (code === 'no-speech' || code === 'aborted') return;
+    if (code === 'not-allowed' || code === 'service-not-allowed') {
+      asrBroken = 'perm'; cfg.asrEnabled = false; saveCfg();
+      stopASR();
+      voiceBar('error', '麦克风没被允许：点地址栏的麦克风图标允许一下，再点右边「开语音」');
+      toast('麦克风没有权限，可以先用打字或空格打断', 3200);
+    } else if (code === 'audio-capture') {
+      asrBroken = 'nodevice'; cfg.asrEnabled = false; saveCfg();
+      stopASR();
+      voiceBar('error', '没找到麦克风：插上麦克风或耳机后点「开语音」');
+    } else if (code === 'network') {
+      asrBroken = 'network'; cfg.asrEnabled = false; saveCfg();
+      stopASR();
+      voiceBar('error', '这个浏览器的语音服务连不上（Chrome 常见）。换成 <b>Edge</b> 打开本页就能说话，或者先用下面的输入框打字');
+      toast('语音服务连不上，建议换 Edge 打开', 3600);
+    } else if (code === 'not-supported') {
+      asrBroken = 'unsupported';
+      stopASR();
+    }
+  };
+  recognition.onend = () => {
+    const lived = Date.now() - asrStartedAt;
+    app.listening = false; setMicUI(false);
+    if (lived < 900) asrQuickEnds++; else asrQuickEnds = 0;
+    if (asrQuickEnds >= 3 && !asrBroken) {
+      asrBroken = 'unstable'; cfg.asrEnabled = false; saveCfg();
+      voiceBar('error', '语音老是自动断开，多半是浏览器语音服务不可用。换 <b>Edge</b> 打开本页，或先用输入框打字');
+      return;
+    }
+    if (asrBroken) return;
+    if (cfg.asrEnabled && ['guard', 'question'].includes(app.listenMode)) {
+      clearTimeout(asrRestartTimer);
+      asrRestartTimer = setTimeout(() => {
+        if (cfg.asrEnabled && ['guard', 'question'].includes(app.listenMode) && !asrBroken) startASR(app.listenMode);
+      }, 380);
+    } else if (!app.speaking) {
+      voiceBar('', '语音待机：点右边「开语音」继续说');
+    }
+  };
+  return recognition;
+}
+function startASR(mode) {
+  if (asrBroken) { setMicUI(false); return; }
+  if (!cfg.asrEnabled) return;
+  if (!SSR()) return;
+  if (!initASR()) return;
+  app.listenMode = mode;
+  if (app.listening) { voiceBar('listening', mode === 'guard' ? '我在听，你随时打断我' : '我在听，你直接说'); return; }
+  try {
+    recognition.start();
+    app.listening = true; asrStartedAt = Date.now();
+    setMicUI(true);
+    voiceBar('listening', mode === 'guard' ? '我在讲，你随时开口打断' : '我在听，你直接说');
+  } catch (e) {
+    // InvalidStateError：上一次还没真正结束，等一拍再试
+    try { recognition.stop(); } catch (_) {}
+    setTimeout(() => {
+      if (app.listening || asrBroken) return;
+      try { recognition.start(); app.listening = true; asrStartedAt = Date.now(); setMicUI(true); voiceBar('listening', '我在听，你直接说'); } catch (_) {}
+    }, 400);
+  }
+}
+function SSR() {
+  if (!SRClass) {
+    asrBroken = 'unsupported';
+    voiceBar('error', '这个浏览器不支持语音识别。用 <b>Edge</b> 或 Chrome 打开本页就能说话，也可以直接在下面打字');
+    return false;
+  }
+  return true;
+}
+async function primeMic() {
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+    s.getTracks().forEach(t => t.stop());
+  } catch (e) {
+    if (/NotAllowed|Permission/i.test(String(e && e.name || e))) {
+      asrBroken = 'perm';
+      voiceBar('error', '麦克风没被允许：点地址栏的麦克风图标允许一下，再点「开语音」');
+    }
+  }
+}
+function stopASR() {
+  app.listenMode = 'idle';
+  clearTimeout(asrRestartTimer);
+  try { recognition && recognition.stop(); } catch (e) {}
+  app.listening = false; setMicUI(false);
+}
+function startVoice(mode) {
+  cfg.asrEnabled = true; saveCfg();
+  asrBroken = ''; asrQuickEnds = 0;
+  if (!initASR()) { SSR(); return; }
+  voiceBar('listening', '我在听，你直接说');
+  try { recognition.abort && recognition.abort(); } catch (e) {}
+  setTimeout(() => startASR(mode || (app.view === 'teaching' ? 'guard' : 'question')), 60);
+  toast('语音已开，直接说话就能打断或提问', 2600);
+}
+function stopVoice() {
+  cfg.asrEnabled = false; saveCfg();
+  stopASR();
+  voiceBar('', '语音已关：点右边「开语音」继续说，或直接打字');
+  toast('语音已关闭');
+}
+function setMicUI(on) {
+  const b = $('#btnMic');
+  if (!b) return;
+  b.classList.toggle('on', on);
+  b.innerHTML = `<span class="mic-ico">${on ? '🎙' : (cfg.asrEnabled ? '🎤' : '🔇')}</span>` +
+    `<span class="mic-lab">${on ? '正在听' : (cfg.asrEnabled ? '语音对话' : '语音已关')}</span>`;
+}
+function norm(s) { return String(s || '').replace(/[\s，。！？；：、,.!?;:"'“”‘’（）()【】\[\]…—\-~·]/g, ''); }
+function lcsub(a, b) {
+  if (!a || !b) return 0;
+  const n = a.length, m = b.length;
+  let prev = new Array(m + 1).fill(0), cur = new Array(m + 1).fill(0), best = 0;
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] + 1 : 0;
+      if (cur[j] > best) best = cur[j];
+    }
+    const t = prev; prev = cur; cur = t; cur.fill(0);
+  }
+  return best;
+}
+function echoScore(text) {
+  const t = norm(text); if (!t) return 1;
+  let best = 0;
+  app.recentSpoken.forEach(s => {
+    const n = norm(s); if (!n) return;
+    best = Math.max(best, lcsub(t, n) / Math.max(1, Math.min(t.length, n.length)));
+  });
+  return best;
+}
+function guardHeard(text, isFinal) {
+  if (!['teaching', 'answering'].includes(app.view)) return;
+  const t = norm(text);
+  if (t.length < 2) return;
+  if (cfg.echoGuard && echoScore(text) > 0.62) return;
+  const hit = INTENT.some(w => t.includes(w));
+  if (hit || t.length >= 3) { if (hit || isFinal) interruptByVoice(text); }
+}
+async function interruptByVoice(text) {
+  if (!['teaching', 'answering'].includes(app.view)) return;
+  await doInterrupt();
+  addTalk('user', text);
+  askTeacher(text);
+}
+let questionTimer = null;
+function questionHeard(text) {
+  if (!['interrupted', 'done'].includes(app.view)) return;
+  if (norm(text).length < 2) return;
+  if (cfg.echoGuard && echoScore(text) > 0.75) return;
+  clearTimeout(questionTimer);
+  questionTimer = setTimeout(() => {
+    if (['interrupted', 'done'].includes(app.view)) { addTalk('user', text); askTeacher(text); }
+  }, 620);
+}
+
+/* ==================== 摄像头 ==================== */
+async function openCamera(facing) {
+  try {
+    if (app.stream) { app.stream.getTracks().forEach(t => t.stop()); app.stream = null; }
+    app.facing = facing || app.facing;
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: app.facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false
+    });
+    app.stream = stream;
+    const v = $('#video');
+    v.srcObject = stream;
+    await v.play().catch(() => {});
+    $('#camEmpty').style.display = 'none';
+    $('#camCard').classList.add('ready');
+    $('#camCard').classList.toggle('mirror', app.facing === 'user');
+    $('#btnCam').textContent = '📹 关闭摄像头';
+  } catch (err) {
+    const m = String(err && err.name || err);
+    if (/NotAllowed|Permission/i.test(m)) toast('摄像头权限被拒绝，请在地址栏允许摄像头', 3200);
+    else if (/NotFound|Devices/i.test(m)) toast('没找到摄像头，可以先用「讲这一课」体验', 3000);
+    else toast('摄像头打不开：' + m, 3200);
+  }
+}
+function closeCamera() {
+  if (app.stream) { app.stream.getTracks().forEach(t => t.stop()); app.stream = null; }
+  $('#video').srcObject = null;
+  $('#camEmpty').style.display = 'grid';
+  $('#camCard').classList.remove('ready', 'mirror');
+  $('#btnCam').textContent = '📹 打开摄像头';
+}
+function grabFrame() {
+  const v = $('#video');
+  if (!v.videoWidth) return null;
+  const maxW = 1280, scale = Math.min(1, maxW / v.videoWidth);
+  const w = Math.round(v.videoWidth * scale), h = Math.round(v.videoHeight * scale);
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  if (app.facing === 'user') { ctx.translate(w, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(v, 0, 0, w, h);
+  return c.toDataURL('image/jpeg', 0.86);
+}
+async function shoot() {
+  const v = $('#video');
+  if (!app.stream || !v.videoWidth) { toast('先点「📹 打开摄像头」再拍题'); return; }
+  const flash = $('#flash');
+  flash.classList.add('on');
+  setTimeout(() => flash.classList.remove('on'), 90);
+  const data = grabFrame();
+  if (!data) { toast('没拍到画面，再试一次'); return; }
+  closeMask('#maskCam');
+  await startProblem({ image: data });
+}
+function openCamModal() {
+  openMask('#maskCam');
+  if (!app.stream) openCamera();
+  else { $('#camEmpty').style.display = 'none'; $('#camCard').classList.add('ready'); }
+}
+function closeCamModal() {
+  closeMask('#maskCam');
+  closeCamera();
+}
+
+/* ==================== 大模型 ==================== */
+const CONTEXT_TEXT = () => {
+  const c = app.lessonCtx;
+  if (!c) return '';
+  return `教材：冀教版，${SUBJECTS[c.subject]}，${cnNum(c.grade)}年级${c.term}册。
+当前单元：${c.unitClean}。
+当前课时：${c.lessonName}${c.sec ? '（' + c.sec + '）' : ''}。`;
+};
+
+const PLAN_LESSON_SYSTEM = `你是一位河北冀教版教材一线教师，正在给一名学生单独上"一对一同步课"。你要按教材这一课的顺序，把这一课讲清楚。
+
+讲解结构（4~6 小步，必须严格按顺序）：
+1. 第一步先"这节课学什么"：用一两句话点出本课要掌握的核心，并联系上一课或生活情境。
+2. 中间 2~4 步讲知识点：每个知识点要讲清"是什么—为什么—怎么用"，配一个小例子当场演算或演示。
+3. 最后一步"小结与易错"：总结本课方法，指出最常见的错误，并给学生一个小任务（让他自己算一题或背一组词）。
+
+每一步字段：
+- title：这一步的主题（6~14 字）
+- say：口语化讲解，2~4 句，40~110 字，用"我们""你"，像真人老师说话，可以用"你先别急""你自己试试"。不要 markdown、不要星号井号、不要编号符号。
+- board：这一步的极简板书，一行，≤24 字，可以是式子、公式或关键词。
+- hint：给这一小步的提示，一句话。
+- retell：如果学生没听懂，换一种更简单、更直白、更贴近生活的说法重讲这一小步，2 句以内。
+- why：这一步为什么这么做，2 句以内。
+
+硬性要求：
+1. 内容必须对得上冀教版这一课时的实际知识点和顺序，不要串到别的单元去；如果课时名是"整理与复习/复习题/单元综合"，就按单元知识梳理来做。
+2. 数学式子用普通文本（如 3/4、(x+2)×5、x^2），不要 LaTeX。
+3. 英语课要用中文讲，但例句、单词、句型保留英文原文，方便朗读。
+4. 语气亲切有耐心，不说"这个很简单""这都不会"。
+5. 只输出一个 JSON 对象，不要任何解释文字：
+{"title":"本课一句话概括","question":"本课学习目标（一句话）","subject":"数学","knowledge":["知识点1","知识点2"],"steps":[{"title":"...","say":"...","board":"...","hint":"...","retell":"...","why":"..."}],"answer":"本课要点回顾（一句话）"}`;
+
+const PLAN_PROBLEM_SYSTEM = `你是一位耐心、温暖、擅长启发式教学的中国中小学一对一辅导老师，学生用的是河北冀教版教材。
+学生把作业本上的题目拍给你，你要结合他当前正在学的这一课来讲解。
+
+任务：
+1. 识别画面中最主要、最完整的一道题，逐字准确写出题干，数学式子用普通文本（3/4、(x+2)×5、x^2），不要 LaTeX、不要 markdown。
+2. 判断它考的是哪个知识点（2~4 个短词）。
+3. 拆成 4~6 小步讲解，一步一步带着学生算，绝不一次性给出全部答案。
+4. 每一步字段：title（6~12 字）、say（口语化 2~4 句 40~100 字，用"我们""你"）、board（极简板书 ≤24 字）、hint（提示一句）、retell（换更简单的说法重讲这一步，2 句内）、why（为什么这么做，2 句内）。
+5. 最后一步是"检查一下"，教学生验算并总结方法。
+6. 若画面里没有题目，question 写"没有看清题目"，只给一步，温和地请学生把题目放正、靠近一点重拍。
+
+只输出 JSON：{"title":"...","question":"...","subject":"数学","knowledge":["..."],"steps":[{"title":"...","say":"...","board":"...","hint":"...","retell":"...","why":"..."}],"answer":"..."}`;
+
+const ASK_SYSTEM = `你是一位正在一对一辅导学生的中国中小学老师，正在用语音跟学生对话，所以每一句都要像真人开口说话。
+学生刚才打断了你的讲解，你要针对他卡住的地方，用更简单的话重讲。
+1. reply：一句话回应学生（接住他的疑惑或情绪），用口语，可以带"嗯""好""对"这种语气词，不要说"这个很简单""这都不会"。最多 20 字。
+2. explain：2~3 句更简单的话，把这个点重讲一遍。句子要短，一句一个意思，像面对面说话；可以换更小的数字、举生活例子、把一步拆成两小步。不要 markdown、不要编号符号、不要星号、不要括号注释。英语例句保留英文。数学符号写中文读法，例如"乘以""除以""等于"。
+3. board：这一小段的关键板书，一行，≤20 字。
+4. 不要跳到后面的步骤，不要直接公布最终答案。
+只输出 JSON：{"reply":"...","explain":["句子1","句子2"],"board":"..."}`;
+
+function buildEndpoint() {
+  if (cfg.requestMode === 'proxy') return (cfg.proxyUrl || 'http://127.0.0.1:8787/api/chat').trim();
+  return (cfg.baseUrl || '').replace(/\/+$/, '') + '/chat/completions';
+}
+async function llmChat(messages, opts = {}) {
+  const url = buildEndpoint();
+  const headers = { 'Content-Type': 'application/json' };
+  if (cfg.apiKey) headers['Authorization'] = 'Bearer ' + cfg.apiKey;
+  if (cfg.requestMode === 'proxy') {
+    headers['X-Target-Url'] = (cfg.baseUrl || '').replace(/\/+$/, '') + '/chat/completions';
+    if (cfg.apiKey) headers['X-Api-Key'] = cfg.apiKey;
+  }
+  const build = f => JSON.stringify({
+    model: cfg.model || 'gpt-4o-mini',
+    temperature: opts.temperature != null ? opts.temperature : 0.45,
+    max_tokens: opts.maxTokens || 1800,
+    messages,
+    ...(f && opts.json !== false ? { response_format: { type: 'json_object' } } : {})
+  });
+  let res;
+  try {
+    res = await fetch(url, { method: 'POST', headers, body: build(true) });
+    if (!res.ok && [400, 404, 422].includes(res.status)) res = await fetch(url, { method: 'POST', headers, body: build(false) });
+  } catch (e) {
+    throw new Error('请求发不出去（多半是跨域或代理没开）：' + (e.message || e));
+  }
+  if (!res.ok) {
+    const t = await res.text().catch(() => '');
+    throw new Error('接口返回 ' + res.status + '：' + t.slice(0, 200));
+  }
+  const data = await res.json();
+  const c = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if (!c) throw new Error('接口没有返回内容');
+  return typeof c === 'string' ? c : JSON.stringify(c);
+}
+function parseJSON(text) {
+  let s = String(text || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
+  const i = s.indexOf('{'), j = s.lastIndexOf('}');
+  if (i >= 0 && j > i) s = s.slice(i, j + 1);
+  return JSON.parse(s);
+}
+
+/* ==================== 讲解流程 ==================== */
+async function teachLesson() {
+  const c = app.lessonCtx;
+  if (!c) return;
+  cancelSpeech(); stopASR();
+  // 点击是用户手势，趁机把麦克风权限要到手：这节课全程可以说话打断
+  primeMic();
+  ttsDown = false; ttsFails = 0;
+  app.recentSpoken = []; app.planMode = 'lesson'; app.step = 0; app.sent = 0;
+  $('#talks').innerHTML = '';
+  setView('analyzing', '老师正在备课…');
+  const typing = addTyping();
+  try {
+    let plan;
+    if (app.mode !== 'live') {
+      await sleep(900);
+      plan = demoLessonPlan(c);
+    } else {
+      plan = await requestLessonPlan(c);
+    }
+    typing.remove();
+    applyPlan(plan);
+    addTalk('sys', `本课共 ${app.plan.steps.length} 小步`);
+    if (cfg.asrEnabled && !asrBroken) { asrQuickEnds = 0; startASR('guard'); }
+    if (!app._voiceHinted) {
+      app._voiceHinted = true;
+      if ((cfg.ttsEngine || 'human') === 'browser') {
+        const top = (typeof zhVoiceRanked === 'function' ? zhVoiceRanked()[0] : null);
+        if (!top || voiceScore(top) < 10) toast('想听更真人的老师声音：设置里把语音引擎换成「真人语音（在线）」', 4200);
+      }
+    }
+    await speakIntro();
+  } catch (err) {
+    typing.remove();
+    setView('idle', '备课失败，再试一次');
+    addTalk('sys', '这一步没成功：' + String(err.message || err).slice(0, 120));
+    toast('没能开始讲解：' + String(err.message || err).slice(0, 70), 3600);
+    if (app.mode === 'live') openSettings();
+  }
+}
+
+async function startProblem({ image, text }) {
+  cancelSpeech(); stopASR();
+  ttsDown = false; ttsFails = 0;
+  app.recentSpoken = []; app.planMode = 'problem'; app.step = 0; app.sent = 0;
+  setView('analyzing', '老师正在看题…');
+  $('#camCard').classList.add('scanning');
+  const typing = addTyping();
+  try {
+    let plan;
+    if (app.mode !== 'live') {
+      await sleep(1000);
+      plan = demoProblemPlan(text);
+    } else {
+      plan = await requestProblemPlan({ image, text });
+    }
+    typing.remove();
+    applyPlan(plan);
+    addTalk('sys', `老师看到了这道题 · 共 ${app.plan.steps.length} 小步`);
+    if (cfg.asrEnabled && !asrBroken) { asrQuickEnds = 0; startASR('guard'); }
+    await speakIntro();
+  } catch (err) {
+    typing.remove();
+    setView('idle', '没看清这道题，再拍一次');
+    addTalk('sys', '这一步没成功：' + String(err.message || err).slice(0, 120));
+    toast('没能开始讲解：' + String(err.message || err).slice(0, 70), 3600);
+    if (app.mode === 'live') openSettings();
+  } finally {
+    $('#camCard').classList.remove('scanning');
+  }
+}
+
+function plainText(t) {
+  return String(t == null ? '' : t)
+    .replace(/<br\s*\/?>/gi, ' ').replace(/<\/?[a-zA-Z][^>]*>/g, '')
+    .replace(/\*\*|__|`/g, '').replace(/\s+/g, ' ').trim();
+}
+function applyPlan(plan) {
+  if (!plan || !Array.isArray(plan.steps) || !plan.steps.length) throw new Error('老师没生成讲解内容');
+  plan.title = plainText(plan.title); plan.question = plainText(plan.question);
+  plan.answer = plainText(plan.answer);
+  plan.knowledge = (plan.knowledge || []).map(plainText).filter(Boolean);
+  plan.steps = plan.steps.slice(0, 8).map((s, i) => ({
+    title: plainText(s.title) || ('第 ' + (i + 1) + ' 步'), say: plainText(s.say), board: plainText(s.board),
+    hint: plainText(s.hint), retell: plainText(s.retell) || plainText(s.say), why: plainText(s.why)
+  }));
+  app.plan = plan;
+  app.step = 0; app.sent = 0;
+  renderBoard();
+}
+
+async function speakIntro() {
+  const token = app.token;
+  setView('teaching', '正在讲解 · 第 1 步');
+  const isProblem = app.planMode === 'problem';
+  const intro = isProblem
+    ? `好，我们看这道题。${app.plan.title ? app.plan.title + '。' : ''}我一步一步讲，你哪一步没听懂，随时打断我。`
+    : `好，我们开始上「${app.lessonCtx.lessonName}」这一课。${app.plan.title && app.plan.title !== app.lessonCtx.lessonName ? app.plan.title + '。' : ''}我按教材的顺序讲，你哪一步没听懂，随时打断我。`;
+  addTalk('teacher', intro, { live: true });
+  await speakText(intro, token);
+  if (token !== app.token) return;
+  app._lastTeacher = null;
+  await playFrom(0, 0);
+}
+
+async function playFrom(stepIdx, sentIdx) {
+  const token = app.token;
+  if (!app.plan) return;
+  for (let i = stepIdx; i < app.plan.steps.length; i++) {
+    if (token !== app.token) return;
+    app.step = i; app.sent = 0;
+    const step = app.plan.steps[i];
+    const sents = splitSentences(step.say);
+    if (i === stepIdx && sentIdx > 0) app.sent = sentIdx;
+    setView('teaching', `正在讲第 ${i + 1} 步 · ${step.title}`);
+    renderSteps();
+    app._lastTeacher = null;
+    for (let s = (i === stepIdx ? sentIdx : 0); s < sents.length; s++) {
+      if (token !== app.token) return;
+      app.sent = s;
+      renderSlide();
+      if (s + 1 < sents.length && (cfg.ttsEngine || 'human') === 'human' && !ttsDown) {
+        prefetchTTS(ttsUrl(isEnglish(sents[s + 1]) ? sents[s + 1] : speechize(sents[s + 1])));
+      }
+      const t = addTalk('teacher', sents[s], { live: true, merge: s > 0 });
+      await speakText(sents[s], token);
+      if (token !== app.token) return;
+      t.classList.remove('live');
+      await sleep(240);
+    }
+    if (i < app.plan.steps.length - 1) await sleep(380);
+  }
+  if (token !== app.token) return;
+  finish();
+}
+
+function finish() {
+  setView('done');
+  const p = app.plan;
+  if (!p) return;
+  const c = app.lessonCtx;
+  const label = app.planMode === 'problem' ? '这道题的答案' : '本课要点';
+  const ans = String(p.answer || '').replace(new RegExp('^' + label + '\\s*[：:]\\s*'), '') || '见上面的步骤';
+  addTalk('card', `<b>${label}：${esc(ans)}</b><br>知识点：${esc((p.knowledge || []).join('、') || '—')}`);
+  if (c) markProgress(c);
+  saveRecord(p);
+  renderResume();
+  startASR('question');
+  app.listenMode = 'question';
+}
+
+/* ==================== 打断 ==================== */
+async function doInterrupt() {
+  if (!['teaching', 'answering'].includes(app.view)) return;
+  cancelSpeech();
+  setView('interrupted', `已暂停在第 ${app.step + 1} 步 · 你说`);
+  const st = app.plan && app.plan.steps[app.step];
+  if (st) addTalk('sys', `已暂停 · 第 ${app.step + 1} 步「${st.title}」`);
+  beep(660, .06);
+  app.listenMode = 'question';
+  if (cfg.asrEnabled) startASR('question');
+}
+function beep(freq, dur) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = beep.ctx || (beep.ctx = new AC());
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = freq; g.gain.value = .05;
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + dur);
+    o.stop(ctx.currentTime + dur + .02);
+  } catch (e) {}
+}
+
+/* ==================== 提问 ==================== */
+async function askTeacher(question) {
+  const q = String(question || '').trim();
+  if (!q) return;
+  if (!app.plan) { toast('先点「▶ 讲这一课」或拍一道题'); return; }
+  if (app.view === 'answering') return;
+
+  // 说「继续 / 懂了」就直接往下讲，不再走一轮问答
+  if (isContinueIntent(q) && ['interrupted', 'done'].includes(app.view)) { resumeByVoice(); return; }
+
+  cancelSpeech();
+  // 老师回答的过程中也开着「打断监听」，学生这时开口就换成新问题
+  app.listenMode = 'guard';
+  try { recognition && recognition.stop(); } catch (e) {}
+
+  // 从话里找学生指的是哪一步：“公式那步不懂”“第二步再说一遍”
+  const saidIdx = stepIndexFromSpeech(q);
+  const stepIdx = saidIdx >= 0 ? saidIdx : Math.min(app.step, app.plan.steps.length - 1);
+  if (saidIdx >= 0 && saidIdx !== app.step) {
+    addTalk('sys', `你说的是第 ${saidIdx + 1} 步「${app.plan.steps[saidIdx].title}」，我们回到这一步`);
+  }
+  const sents = splitSentences(app.plan.steps[stepIdx].say);
+  const sentIdx = saidIdx >= 0 ? 0 : Math.min(app.sent, sents.length - 1);
+  const step = app.plan.steps[stepIdx];
+  const wasDone = app.view === 'done';
+
+  setView('answering', '老师在想怎么讲清楚');
+  const typing = addTyping();
+  try {
+    let ans;
+    if (app.mode !== 'live') { await sleep(620); ans = demoAnswer(q, step); }
+    else ans = await requestAnswer(q, stepIdx, sentIdx, step, sents[sentIdx] || '');
+
+    typing.remove();
+    const reply = ans.reply || '好，我们停在这里重新看这一步。';
+    const explain = (Array.isArray(ans.explain) ? ans.explain : [ans.explain]).filter(Boolean);
+    if (!explain.length) explain.push(step.retell || step.say);
+
+    const token = app.token;
+    const replyEl = addTalk('teacher', reply, { live: true });
+    if (ans.board) addTalk('sys', '板书：' + ans.board);
+    app._lastTeacher = replyEl;
+    await speakText(reply, token);
+    if (token !== app.token) return;
+    for (const line of explain) {
+      if (token !== app.token) return;
+      const t = addTalk('teacher', line, { live: true, merge: true });
+      await speakText(line, token);
+      t.classList.remove('live');
+      await sleep(200);
+    }
+    if (token !== app.token) return;
+
+    // 答完停在这里继续对话，学生说「继续」再往下讲
+    app.step = stepIdx; app.sent = sentIdx;
+    if (wasDone) { setView('done', '还有不懂的，接着问我'); }
+    else { setView('interrupted', '我在这儿等你 · 说「继续」我就往下讲'); }
+    addTalk('sys', '还有哪里没听懂？直接说，或者报第几步；说「继续」我就往下讲');
+    if (cfg.asrEnabled && !asrBroken) startASR('question');
+    renderSteps();
+  } catch (err) {
+    typing.remove();
+    setView('interrupted', '已暂停，再问一次试试');
+    addTalk('sys', '老师这边出了点问题：' + String(err.message || err).slice(0, 120));
+    toast('回答失败：' + String(err.message || err).slice(0, 80), 3600);
+  }
+}
+
+/* 识别「继续」这类指令 */
+function isContinueIntent(q) {
+  const t = norm(q);
+  if (!t) return false;
+  if (/不懂|没懂|没听|不明白|为什么|为啥|再说|重讲|慢|停|等/.test(t)) return false;
+  return /继续|接着|往下|下一步|懂了|明白了|会了|知道了|懂了|然后呢|可以了|继续讲|往下讲/.test(t);
+}
+/* 从一句话里找学生指的是第几步 */
+function stepIndexFromSpeech(q) {
+  if (!app.plan) return -1;
+  const raw = String(q || '');
+  const m = raw.match(/第\s*([一二三四五六七八九十\d]{1,3})\s*(?:小?步|条|部分|点)/);
+  if (m) {
+    const map = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 };
+    const n = /^\d+$/.test(m[1]) ? parseInt(m[1], 10) : (map[m[1]] || 0);
+    if (n >= 1 && n <= app.plan.steps.length) return n - 1;
+  }
+  const nq = norm(raw);
+  if (nq.length < 3) return -1;
+  const said = bigrams(nq);
+  let best = -1, bs = 0;
+  app.plan.steps.forEach((s, i) => {
+    [s.title, s.board, s.hint].filter(Boolean).forEach(line => {
+      const c = norm(line);
+      if (c.length < 2) return;
+      const cg = bigrams(c);
+      let hit = 0;
+      cg.forEach(g => { if (said.has(g)) hit++; });
+      const cover = cg.size ? hit / cg.size : 0;
+      let sc = cover;
+      if (nq.includes(c)) sc = Math.max(sc, 0.95);
+      const ok = hit >= 2 || (hit >= 1 && cg.size <= 4) || sc >= 0.95;
+      if (sc > bs && ok) { bs = sc; best = i; }
+    });
+  });
+  return bs >= 0.3 ? best : -1;
+}
+function bigrams(s) {
+  const set = new Set();
+  for (let i = 0; i < s.length - 1; i++) set.add(s.slice(i, i + 2));
+  return set;
+}
+function resumeByVoice() {
+  if (!app.plan) return;
+  const si = Math.min(app.step, app.plan.steps.length - 1);
+  const sents = splitSentences(app.plan.steps[si].say);
+  const from = Math.min(app.sent, Math.max(0, sents.length - 1));
+  addTalk('sys', '继续');
+  setView('teaching', `继续讲第 ${si + 1} 步`);
+  if (cfg.asrEnabled && !asrBroken) startASR('guard');
+  playFrom(si, from);
+}
+
+async function requestLessonPlan(c) {
+  const userMsg = `${CONTEXT_TEXT()}
+请按冀教版这一课时的实际内容，给出分步讲解。注意：不要串到别的单元，知识点必须对得上这一课时。`;
+  const raw = await llmChat([
+    { role: 'system', content: PLAN_LESSON_SYSTEM },
+    { role: 'user', content: userMsg }
+  ], { json: true, maxTokens: 2200 });
+  return parseJSON(raw);
+}
+async function requestProblemPlan({ image, text }) {
+  const content = [];
+  if (image) {
+    content.push({ type: 'text', text: `${CONTEXT_TEXT()}\n这是我作业本上的题目，请识别并结合这一课的方法讲解。` });
+    content.push({ type: 'image_url', image_url: { url: image } });
+  } else {
+    content.push({ type: 'text', text: `${CONTEXT_TEXT()}\n题目是：${text}\n请结合这一课的方法讲解。` });
+  }
+  const raw = await llmChat([
+    { role: 'system', content: PLAN_PROBLEM_SYSTEM },
+    { role: 'user', content: content.length === 1 ? content[0].text : content }
+  ], { json: true, maxTokens: 2200 });
+  return parseJSON(raw);
+}
+async function requestAnswer(question, stepIdx, sentIdx, step, currentSentence) {
+  const summary = app.plan.steps.map((s, i) => `${i + 1}. ${s.title}｜板书：${s.board}`).join('\n');
+  const userMsg = [
+    CONTEXT_TEXT(),
+    `【整体步骤】\n${summary}`,
+    `【现在讲到】第 ${stepIdx + 1} 步「${step.title}」，这一句还没讲完：「${currentSentence}」`,
+    `【这一步的板书】${step.board || '无'}`,
+    `【学生刚才打断说】${question}`,
+    '请针对他卡住的这个点重讲，不要往后跳、不要公布最终答案。'
+  ].join('\n\n');
+  const raw = await llmChat([
+    { role: 'system', content: ASK_SYSTEM },
+    { role: 'user', content: userMsg }
+  ], { json: true, maxTokens: 800 });
+  return parseJSON(raw);
+}
+
+/* ==================== 演示内容 ==================== */
+const DEMO_SETS = [
+  {
+    match: ['三角形', '多边形的面积'],
+    subject: 'math', grade: 5, term: '上',
+    title: '探索三角形面积公式',
+    question: '本课目标：理解三角形面积公式的推导过程，会用 S=ah÷2 计算三角形面积。',
+    knowledge: ['三角形面积', '转化思想', '底和高'],
+    answer: '三角形面积 = 底 × 高 ÷ 2',
+    steps: [
+      {
+        title: '这节课学什么',
+        say: '这一课我们解决一个问题：三角形的面积怎么算。我们手上已经会算平行四边形了，所以思路很明确——想办法把三角形变成学过的图形。你想想，两个一模一样的三角形，能不能拼出一个平行四边形？',
+        board: '目标：三角形面积 = ?',
+        hint: '先回忆平行四边形的面积公式。',
+        retell: '这一课就干一件事：把不会算的三角形，变成会算的平行四边形。',
+        why: '因为数学里遇到新图形，常用办法就是转化成学过的图形。'
+      },
+      {
+        title: '动手拼一拼',
+        say: '拿两个完全一样的三角形，把其中一条相等的边对在一起，你会发现它们正好能拼成一个平行四边形。注意，必须是两个一模一样的三角形才行。',
+        board: '两个完全一样的三角形 → 平行四边形',
+        hint: '必须"完全一样"，形状和大小都相同。',
+        retell: '就像两块一样的三角尺，可以拼成一个平行四边形；一块大一块小就拼不成。',
+        why: '因为拼的时候两条边要完全重合，只有完全一样的三角形才能对上。'
+      },
+      {
+        title: '找底和高的关系',
+        say: '拼成的平行四边形，它的底就是三角形的底，它的高就是三角形的高。也就是说，这个三角形的底和高，一点都没变。',
+        board: '平行四边形的底 = 三角形的底　高 = 三角形的高',
+        hint: '拼的时候底和高都没有改变。',
+        retell: '平行四边形躺在那儿的这条边，就是三角形的底；它有多高，三角形就有多高。',
+        why: '因为拼合只是把两个三角形并排放在一起，没有拉伸也没有压缩。'
+      },
+      {
+        title: '推导公式',
+        say: '平行四边形的面积等于底乘高。它是由两个一样的三角形拼成的，所以一个三角形的面积就是这个平行四边形的一半。于是三角形的面积等于底乘高再除以二。',
+        board: 'S = a × h ÷ 2',
+        hint: '别忘了最后那个"÷2"。',
+        retell: '两个三角形拼成一个平行四边形，那一个三角形就是它的一半。平行四边形是底乘高，三角形就是底乘高的一半。',
+        why: '因为平行四边形里正好装了两个完全一样的三角形，所以要除以二。'
+      },
+      {
+        title: '算一道例题',
+        say: '我们试一试。一个三角形的底是 8 厘米，高是 5 厘米，面积是多少？先算底乘高，8 乘 5 等于 40，再除以 2，等于 20 平方厘米。你自己拿一道题试试，底 6、高 4 的三角形面积是多少？',
+        board: '8 × 5 ÷ 2 = 20（平方厘米）',
+        hint: '先乘后除，单位是平方厘米。',
+        retell: '8 乘 5 是 40，40 的一半是 20。所以面积是 20 平方厘米。',
+        why: '套公式的时候要按顺序：先算底乘高，再除以 2。'
+      },
+      {
+        title: '小结与易错',
+        say: '最后提醒三个最容易错的地方：第一，底和高必须是"对应的"，高要垂直于那条底；第二，除以 2 千万别忘；第三，面积的单位是平方厘米，不是厘米。这一课就讲完了，你把这三点记在书上。',
+        board: '易错：①底高要对应 ②别忘÷2 ③单位要平方',
+        hint: '底和高不对应，算出来的就是错的。',
+        retell: '记住三句话：底和高要配对，算完要除以二，单位要带平方。',
+        why: '这三个地方是同学们丢分最多的地方，先记住就能少犯错。'
+      }
+    ]
+  },
+  {
+    match: ['Hello!'],
+    subject: 'eng', grade: 3, term: '上',
+    title: 'Lesson 1 Hello!',
+    question: '本课目标：会用 Hello! / Hi! 打招呼，会介绍自己 "I\'m ..."，认识人物 Li Ming、Jenny、Danny。',
+    knowledge: ['打招呼用语', '自我介绍', '人物名'],
+    answer: 'Hello! / Hi! I\'m ...',
+    steps: [
+      {
+        title: '这一课学什么',
+        say: '这一课我们学怎么用英语跟人打招呼，还有怎么介绍自己。学完这一课，你见到新同学就能用英语开口了。先听我说两遍：Hello! Hello!',
+        board: 'Hello! / Hi!',
+        hint: '注意 Hello 的发音，重音在前面。',
+        retell: '就是学两句见面说的话：你好，还有我叫什么。',
+        why: '因为打招呼是开口说英语的第一步，也是最常用的一句。'
+      },
+      {
+        title: '两个打招呼的词',
+        say: '英语里打招呼最常用的两个词是 Hello 和 Hi。Hello 稍微正式一点，Hi 更随意，跟同学说 Hi 就很自然。两个都可以单独用，后面不加东西。',
+        board: 'Hello! = Hi! 你好！',
+        hint: 'Hi 短一点，更随意。',
+        retell: 'Hello 和 Hi 都是"你好"，跟老师同学打招呼用哪个都行。',
+        why: '因为英语里同一个意思常常有正式和随意两种说法。'
+      },
+      {
+        title: '介绍自己',
+        say: '介绍自己用 I\'m 加上你的名字。比如课文里李明说 I\'m Li Ming，意思就是"我是李明"。注意 I\'m 是 I am 的缩写，读的时候连在一起。',
+        board: 'I\'m Li Ming. 我是李明。',
+        hint: 'I\'m 后面直接跟名字，不要说 I\'m is。',
+        retell: '"I\'m" 就是"我是"，后面接名字。你说 I\'m 加上自己的名字，就是自我介绍。',
+        why: '因为英语里说"我是谁"必须用 be 动词 am，不能省。'
+      },
+      {
+        title: '认识课文里的人物',
+        say: '这一课出现了三个小朋友：Li Ming 是李明，Jenny 是珍妮，Danny 是丹尼。他们都是这套书里的老朋友，后面每一课都会见到。跟着我读一遍：Li Ming、Jenny、Danny。',
+        board: 'Li Ming / Jenny / Danny',
+        hint: 'Danny 的 a 发梅花音，嘴巴张大一点。',
+        retell: '这三个名字就像班里的同学，记住他们，后面听课文就不陌生了。',
+        why: '因为课文对话都是这几个人在说，认住名字才听得懂谁在说话。'
+      },
+      {
+        title: '连起来演一演',
+        say: '现在把两句连起来。你可以说：Hello! I\'m ...，然后停一下等对方回答。对方也会说 Hello! I\'m ...。这就是一段完整的打招呼。你试着跟爸爸妈妈说一遍。',
+        board: '— Hello! I\'m Amy.\n— Hello! I\'m Li Ming.',
+        hint: '说完 Hello 要停一下，让对方也说。',
+        retell: '先说你好的，再说我叫什么；然后换成对方说。就这样一来一回。',
+        why: '因为对话是两个人轮流说的，中间要留空给对方。'
+      },
+      {
+        title: '小结与作业',
+        say: '这一课记住三样东西：Hello 和 Hi、I\'m 加名字、三个小朋友的名字。作业是用英语跟家里人打一次招呼，录下来自己听一听发音。',
+        board: 'Hello! / Hi! / I\'m ...',
+        hint: '每天见面说一次，很快就熟了。',
+        retell: '把这两句话用起来，比背十遍都管用。',
+        why: '因为语言是练出来的，说一次胜过看十次。'
+      }
+    ]
+  }
+];
+
+function demoLessonPlan(c) {
+  const hit = DEMO_SETS.find(s => s.subject === c.subject &&
+    s.match.some(m => c.lessonName.includes(m) || c.unitClean.includes(m)));
+  if (hit) {
+    return {
+      title: hit.title, question: hit.question, subject: SUBJECTS[hit.subject],
+      knowledge: hit.knowledge.slice(), steps: JSON.parse(JSON.stringify(hit.steps)), answer: hit.answer
+    };
+  }
+  // 通用模板（明确标注）
+  const name = c.lessonName, unit = c.unitClean;
+  return {
+    title: `${unit} · ${name}`,
+    question: `本课目标：掌握「${name}」这一课的核心内容（演示模式为通用结构，接入大模型后会按教材实际内容讲）。`,
+    subject: SUBJECTS[c.subject],
+    knowledge: [unit, name],
+    steps: [
+      { title: '这节课学什么', say: `这一课我们学「${name}」，它属于「${unit}」这个单元。在正式上课前，我们先弄清楚这一课要解决什么问题，学完你能做什么。你先看一眼课本这一页的标题和插图，猜一猜今天要学什么。`, board: `本课：${name}`, hint: '先看课本的标题和例题。', retell: `简单说，这一课就是学「${name}」。`, why: '先知道学什么，听讲才不容易走神。' },
+      { title: '核心知识', say: `这一课的关键内容都在课本的例题里。演示模式下我先给你一个通用框架：先看清题目给了什么条件，再想它和哪个学过的知识有关，最后按步骤算出来。接入大模型后，我会按冀教版这一课的实际知识点，一条一条讲给你听。`, board: '看清条件 → 联系旧知 → 分步计算', hint: '把条件一条条圈出来。', retell: '做题三步：看清楚、想一想、算出来。', why: '因为大多数题都是旧知识换个样子出现。' },
+      { title: '跟着做一道', say: `现在拿课本上这一课的第一道例题，我们一起做。你先把题目读一遍，把数字和问题圈出来，然后告诉我你打算先算什么。别急着看答案，自己先想十秒。`, board: '例题：先读题 → 圈条件 → 定第一步', hint: '第一步通常是求出一个中间量。', retell: '读题、圈数字、想第一步，这是做所有题的开头。', why: '因为想清楚第一步，后面就顺了。' },
+      { title: '小结与作业', say: `这一课先讲到这里。小结一下：这一课属于「${unit}」，核心是「${name}」。作业是把课本后面的练习做完，错的题在旁边写一句为什么错。`, board: `小结：${name}`, hint: '错题要写原因，不只改答案。', retell: '把这一课的方法记住，作业认真做一遍就够了。', why: '因为写清错因，下次才不会在同一个地方摔倒。' }
+    ],
+    answer: `本课要点：${name}`
+  };
+}
+
+function demoProblemPlan(text) {
+  const t = String(text || '');
+  if (/方程|x\s*=|解方程/.test(t)) {
+    return {
+      title: '解一元一次方程', subject: '数学', knowledge: ['去括号', '移项'],
+      question: t || '解方程：3(x − 2) + 5 = 2x + 7',
+      answer: 'x = 8',
+      steps: [
+        { title: '先看清结构', say: '我们先观察这个方程。左边有括号 3 乘 x 减 2，再加 5；右边是 2x 加 7。两边都有 x，所以顺序是：先去括号，再把 x 挪到一边，最后把数字挪到另一边。', board: '3(x−2) + 5 = 2x + 7', hint: '有括号先处理括号。', retell: '这题有三层：括号、两边都有 x、两边都有数字。我们一层层剥。', why: '因为括号里的式子没法和右边的 2x 直接比较。' },
+        { title: '去括号', say: '3 乘括号里的每一项：3 乘 x 是 3x，3 乘负 2 是负 6。左边变成 3x 减 6 加 5，也就是 3x 减 1。注意 3 要乘括号里的每一个数。', board: '3x − 6 + 5 = 2x + 7 → 3x − 1 = 2x + 7', hint: '括号里每一项都要乘 3。', retell: '把 3 分别乘给 x 和负 2，得到 3x 和负 6；负 6 加 5 等于负 1。', why: '因为乘法对加法有分配律。' },
+        { title: '把 x 挪到一边', say: '两边都有 x，我们把右边的 2x 挪到左边，挪过去要变号。3x 减 2x 等于 x，左边剩 x 减 1，右边剩 7。', board: 'x − 1 = 7', hint: '移项要变号。', retell: '右边的 x 搬到左边，符号从加变减，3x 减 2x 正好剩 1 个 x。', why: '因为等式两边同时减去同一个数仍然成立。' },
+        { title: '求出 x', say: '左边 x 减 1，右边 7。两边同时加 1，x 等于 8。', board: 'x = 8', hint: '把常数挪到右边。', retell: 'x 减 1 是 7，那 x 就是 8。', why: '要让左边只剩 x，就得把减 1 抵消。' },
+        { title: '检查一下', say: '代回去验算。左边 3 乘 6 等于 18，加 5 等于 23；右边 16 加 7 也是 23。两边相等，x 等于 8 是对的。', board: '左 23 = 右 23 ✓', hint: '解方程一定要代回去。', retell: '把 8 塞回原式，两边都算一遍，一样就对了。', why: '因为解必须让等式成立。' }
+      ]
+    };
+  }
+  return {
+    title: '这道题的讲解', subject: '数学',
+    question: t || '演示模式下的示例题目',
+    knowledge: ['审题', '分步计算'],
+    answer: '接入大模型后可自动识别题目并给出答案',
+    steps: [
+      { title: '读懂题目', say: '我们先把题目读一遍，把给出的条件一条一条圈出来，再看它问的是什么。演示模式下我先按通用方法带你过一遍流程；接入大模型后，老师会针对你拍的这道题具体讲。', board: '条件：…　问题：…', hint: '把数字和问题圈出来。', retell: '读题就是把条件和问题分开看清楚。', why: '因为看错条件是最常见的丢分原因。' },
+      { title: '找解题思路', say: '看看这些条件能求出什么，和哪个学过的知识有关。先想第一步能算什么，再想第二步。', board: '第一步：求…　第二步：求…', hint: '先求中间量。', retell: '想清楚先算哪一步，题目就破了一半。', why: '因为复杂题都是由几个简单步骤连起来的。' },
+      { title: '检查一下', say: '算完要检查：数字有没有抄错，单位有没有写对，答案是不是合理。', board: '检查数字 / 单位 / 合理性', hint: '用倒推法验算。', retell: '算完花十秒回看一遍，能救回很多分。', why: '因为检查的十秒，往往比多做一道题更值。' }
+    ]
+  };
+}
+
+function demoAnswer(q, step) {
+  let reply = '好，我们停在这里，这一步确实容易绕。';
+  let explain = [];
+  if (/为什么|为啥|凭什么|干嘛要|怎么(推|来|得|算出来)|推导|哪来|原理/.test(q)) { reply = '问得好，这个"为什么"比答案重要。'; explain = [step.why || step.retell, step.retell]; }
+  else if (/听不懂|不懂|没懂|没听懂|不明白|没明白|不会|太难|复杂|晕/.test(q)) { reply = '没关系，是我讲快了。我换一种说法，你跟着想。'; explain = [step.retell, step.hint ? '小提示：' + step.hint : '']; }
+  else if (/慢|快|再说|重复|重讲|再讲|没听清/.test(q)) { reply = '好，我慢一点，再说一遍。'; explain = [step.retell || step.say]; }
+  else if (/换|别的|另一个|其他方法/.test(q)) { reply = '可以，我们换个角度想。'; explain = [step.retell, step.why]; }
+  else if (/答案|结果|等于几/.test(q)) { reply = '答案我最后再给你，先把这一步想通，你自己就能算出来。'; explain = [step.retell || step.say, step.hint ? '提示：' + step.hint : '']; }
+  else { reply = '我明白你的意思，我们就从这一句重新捋一遍。'; explain = [step.retell || step.say, step.hint ? '顺手记一句：' + step.hint : '']; }
+  return { reply, explain: explain.filter(Boolean), board: step.board };
+}
+
+/* ==================== 记录 ==================== */
+function loadRecords() { try { return JSON.parse(localStorage.getItem(REC_KEY) || '[]'); } catch (e) { return []; } }
+function saveRecord(plan) {
+  const c = app.lessonCtx;
+  const list = loadRecords();
+  list.unshift({
+    id: Date.now(), time: Date.now(),
+    title: c ? `${SUBJECTS[c.subject]} ${c.grade}${c.term} · ${c.lessonName}` : (plan.title || '一道题'),
+    question: plan.question || '', answer: plan.answer || '', knowledge: plan.knowledge || [],
+    steps: plan.steps,
+    ctx: c ? { subject: c.subject, grade: c.grade, term: c.term, unitIdx: c.unitIdx, lessonIdx: c.lessonIdx, lessonName: c.lessonName } : null
+  });
+  localStorage.setItem(REC_KEY, JSON.stringify(list.slice(0, 40)));
+}
+function renderRecords() {
+  const list = loadRecords();
+  const box = $('#recList');
+  if (!list.length) { box.innerHTML = `<div class="empty">还没有记录。讲完一课后会自动存一条。</div>`; return; }
+  box.innerHTML = list.map(r => `<div class="rec" data-id="${r.id}">
+      <div class="r-main"><h4>${esc(r.title)}</h4><p>${esc(r.question || '').slice(0, 52)}</p></div>
+      <time>${fmtTime(r.time)}</time></div>`).join('');
+  $$('.rec', box).forEach(el => el.addEventListener('click', () => {
+    const r = list.find(x => String(x.id) === el.dataset.id);
+    if (!r) return;
+    closeMask('#maskRecords');
+    if (r.ctx) { app.sel = { subject: r.ctx.subject, grade: r.ctx.grade, term: r.ctx.term }; openLesson(r.ctx.unitIdx, r.ctx.lessonIdx); }
+    app.plan = { title: r.title, question: r.question, knowledge: r.knowledge, steps: r.steps, answer: r.answer };
+    app.step = 0; app.sent = 0;
+    renderBoard();
+    setView('done', '历史记录 · 可点「继续讲」重听');
+    $('#talks').innerHTML = '';
+    addTalk('sys', '这是一条历史讲解记录');
+    r.steps.forEach((s, i) => addTalk('teacher', `${i + 1}. ${s.title}：${s.say}`));
+    addTalk('card', `<b>要点：${esc(r.answer || '—')}</b>`);
+  }));
+}
+function fmtTime(ts) {
+  const d = new Date(ts), p = n => String(n).padStart(2, '0');
+  return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/* ==================== 设置 ==================== */
+function openSettings() {
+  $('#segEngine').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.engine === cfg.engine));
+  $('#liveBox').style.display = cfg.engine === 'live' ? 'block' : 'none';
+  $('#baseUrl').value = cfg.baseUrl; $('#model').value = cfg.model; $('#apiKey').value = cfg.apiKey;
+  $('#requestMode').value = cfg.requestMode; $('#proxyUrl').value = cfg.proxyUrl;
+  $('#rate').value = cfg.rate; $('#rateVal').textContent = Number(cfg.rate).toFixed(2).replace(/0$/, '');
+  $('#ttsEngine').value = cfg.ttsEngine || 'human';
+  const vf = $('#voiceField');
+  if (vf) vf.style.display = (cfg.ttsEngine || 'human') === 'human' ? 'none' : '';
+  const ttip = $('#ttsTip');
+  if (ttip) ttip.textContent = (cfg.ttsEngine || 'human') === 'human'
+    ? '在线真人音色，朗读自然、不机械；需要联网，第一次开口可能等半秒。'
+    : '用系统自带音色，不联网；机器味重一些，Edge 里选带「★ 自然」的最好。';
+  $('#asrEnabled').checked = !!cfg.asrEnabled; $('#echoGuard').checked = !!cfg.echoGuard;
+  $('#testResult').textContent = '';
+  const preset = ['https://api.openai.com/v1', 'https://ark.cn-beijing.volces.com/api/v3', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'https://api.deepseek.com/v1'];
+  $('#preset').value = preset.includes(cfg.baseUrl) ? cfg.baseUrl : 'custom';
+  loadVoices();
+  openMask('#maskSettings');
+}
+function applyMode() {
+  app.mode = cfg.engine === 'live' && cfg.apiKey ? 'live' : 'demo';
+  const chip = $('#chipMode');
+  chip.className = 'chip ' + (app.mode === 'live' ? 'live' : 'demo');
+  chip.querySelector('span').textContent = app.mode === 'live' ? '真实 AI 讲题' : '演示模式';
+}
+function openMask(sel) { $(sel).classList.add('on'); }
+function closeMask(sel) { $(sel).classList.remove('on'); }
+let toastTimer = null;
+function toast(msg, ms = 2400) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), ms);
+}
+
+/* ==================== 事件 ==================== */
+function bind() {
+  bindCatalog();
+  const tickPad = () => {
+    const el = $('#padTime');
+    if (!el) return;
+    const d = new Date();
+    el.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  };
+  tickPad(); setInterval(tickPad, 20000);
+  $('#btnBack').addEventListener('click', backToCatalog);
+  $('#btnTeach').addEventListener('click', teachLesson);
+  $('#btnShoot').addEventListener('click', openCamModal);
+  $('#btnSnap').addEventListener('click', shoot);
+  const camX = $('#camClose');
+  if (camX) camX.addEventListener('click', closeCamModal);
+  $('#btnInterrupt').addEventListener('click', async () => { await doInterrupt(); $('#askInput').focus(); });
+  $('#btnResume').addEventListener('click', () => {
+    if (!app.plan || app.speaking) return;
+    setView('teaching', `继续讲第 ${app.step + 1} 步`);
+    addTalk('sys', '继续');
+    playFrom(app.step, app.sent);
+  });
+  const sp = $('#scrPrev'), sn = $('#scrNext');
+  if (sp) sp.addEventListener('click', () => jumpSlide(app.step - 1));
+  if (sn) sn.addEventListener('click', () => jumpSlide(app.step + 1));
+  $('#btnMic').addEventListener('click', () => {    if (app.listening || cfg.asrEnabled) { stopVoice(); return; }
+    startVoice(app.view === 'teaching' ? 'guard' : 'question');
+  });
+  $('#voiceAct').addEventListener('click', () => {
+    if (app.listening || cfg.asrEnabled) { stopVoice(); return; }
+    startVoice(app.view === 'teaching' ? 'guard' : 'question');
+  });
+  $('#btnCam').addEventListener('click', () => { if (app.stream) closeCamera(); else openCamera(); });
+  $('#btnFlip').addEventListener('click', () => openCamera(app.facing === 'environment' ? 'user' : 'environment'));
+
+  const send = () => {
+    const v = $('#askInput').value.trim();
+    if (!v) return;
+    $('#askInput').value = '';
+    if (app.view === 'teaching') doInterrupt().then(() => askTeacher(v));
+    else askTeacher(v);
+  };
+  $('#btnAsk').addEventListener('click', send);
+  $('#askInput').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+
+  document.addEventListener('keydown', e => {
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (app.view === 'teaching') $('#btnInterrupt').click();
+      else if (app.view === 'interrupted') $('#askInput').focus();
+    }
+    if (e.code === 'Escape') { ['#maskSettings', '#maskRecords', '#maskHelp', '#maskToc'].forEach(closeMask); closeCamModal(); }
+  });
+
+  $$('[data-close]').forEach(b => b.addEventListener('click', e => {
+    const m = e.target.closest('.mask'); if (!m) return;
+    if (m.id === 'maskCam') { closeCamModal(); return; }
+    closeMask('#' + m.id);
+  }));
+  $$('.mask').forEach(m => m.addEventListener('click', e => {
+    if (e.target !== m) return;
+    if (m.id === 'maskCam') { closeCamModal(); return; }
+    closeMask('#' + m.id);
+  }));
+  $('#btnSettings').addEventListener('click', openSettings);
+  $('#btnHelp').addEventListener('click', () => openMask('#maskHelp'));
+  $('#btnRecords').addEventListener('click', () => { renderRecords(); openMask('#maskRecords'); });
+  $('#btnClearRec').addEventListener('click', () => { localStorage.removeItem(REC_KEY); renderRecords(); toast('记录已清空'); renderResume(); });
+
+  $('#segEngine').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    $('#segEngine').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    $('#liveBox').style.display = b.dataset.engine === 'live' ? 'block' : 'none';
+  });
+  $('#preset').addEventListener('change', e => { if (e.target.value !== 'custom') $('#baseUrl').value = e.target.value; });
+  $('#rate').addEventListener('input', e => { $('#rateVal').textContent = Number(e.target.value).toFixed(2).replace(/0$/, ''); });
+  $('#voiceSel').addEventListener('change', e => {
+    // 试听前先临时生效，方便挑一个不机械的音色
+    cfg.voiceURI = e.target.value || '';
+  });
+  const ttsSel = $('#ttsEngine');
+  if (ttsSel) ttsSel.addEventListener('change', e => {
+    cfg.ttsEngine = e.target.value === 'browser' ? 'browser' : 'human';
+    const tip = $('#ttsTip');
+    if (tip) tip.textContent = cfg.ttsEngine === 'human'
+      ? '在线真人音色，朗读自然、不机械；需要联网，第一次开口可能等半秒。'
+      : '用系统自带音色，不联网；机器味重一些，Edge 里选带「★ 自然」的最好。';
+    const vf = $('#voiceField');
+    if (vf) vf.style.display = cfg.ttsEngine === 'human' ? 'none' : '';
+  });
+  $('#btnVoiceTest').addEventListener('click', () => {
+    cfg.rate = parseFloat($('#rate').value) || 1;
+    cfg.voiceURI = $('#voiceSel').value || '';
+    cfg.ttsEngine = ($('#ttsEngine') && $('#ttsEngine').value === 'browser') ? 'browser' : 'human';
+    ttsDown = false; ttsFails = 0;
+    cancelSpeech();
+    speakText('这一课我们学三角形的面积。两个完全一样的三角形，正好能拼成一个平行四边形，所以它的面积等于底乘高再除以二。', app.token);
+  });
+  $('#btnTest').addEventListener('click', async () => {
+    const old = Object.assign({}, cfg);
+    cfg.baseUrl = $('#baseUrl').value.trim(); cfg.model = $('#model').value.trim();
+    cfg.apiKey = $('#apiKey').value.trim(); cfg.requestMode = $('#requestMode').value;
+    cfg.proxyUrl = $('#proxyUrl').value.trim();
+    $('#testResult').textContent = '测试中…';
+    try {
+      const r = await llmChat([{ role: 'user', content: '只回复两个字：正常' }], { json: false, maxTokens: 20, temperature: 0 });
+      $('#testResult').innerHTML = '<span style="color:#149e6b">✓ 连接成功：' + esc(String(r).slice(0, 30)) + '</span>';
+    } catch (e) {
+      $('#testResult').innerHTML = '<span style="color:#e0563f">✗ ' + esc(String(e.message || e).slice(0, 120)) + '</span>';
+      cfg = Object.assign(cfg, { baseUrl: old.baseUrl, model: old.model, apiKey: old.apiKey, requestMode: old.requestMode, proxyUrl: old.proxyUrl });
+    }
+  });
+  $('#btnSaveCfg').addEventListener('click', () => {
+    const eng = $('#segEngine').querySelector('button.on');
+    cfg.engine = eng ? eng.dataset.engine : 'demo';
+    cfg.baseUrl = $('#baseUrl').value.trim() || DEFAULT_CFG.baseUrl;
+    cfg.model = $('#model').value.trim() || DEFAULT_CFG.model;
+    cfg.apiKey = $('#apiKey').value.trim();
+    cfg.requestMode = $('#requestMode').value;
+    cfg.proxyUrl = $('#proxyUrl').value.trim() || DEFAULT_CFG.proxyUrl;
+    cfg.rate = parseFloat($('#rate').value) || 1;
+    cfg.voiceURI = $('#voiceSel').value || '';
+    cfg.ttsEngine = ($('#ttsEngine') && $('#ttsEngine').value === 'browser') ? 'browser' : 'human';
+    cfg.asrEnabled = $('#asrEnabled').checked;
+    cfg.echoGuard = $('#echoGuard').checked;
+    if (cfg.engine === 'live' && !cfg.apiKey) { toast('还没填 API Key，先用演示模式'); cfg.engine = 'demo'; }
+    saveCfg(); applyMode(); closeMask('#maskSettings');
+    toast(cfg.engine === 'live' ? '已切换到真实 AI 讲题' : '已保存（演示模式）');
+  });
+
+  // 补充目录
+  $('#btnManualToc').addEventListener('click', () => {
+    $('#tocSubject').value = app.sel.subject;
+    $('#tocGrade').innerHTML = Array.from({ length: 9 }, (_, i) => `<option value="${i + 1}">${cnNum(i + 1)}年级</option>`).join('');
+    $('#tocGrade').value = app.sel.grade;
+    $('#tocTerm').value = app.sel.term;
+    $('#tocText').value = '';
+    closeMask('#maskSettings');
+    openMask('#maskToc');
+  });
+  $('#btnSaveToc').addEventListener('click', () => {
+    const sub = $('#tocSubject').value, g = +$('#tocGrade').value, term = $('#tocTerm').value;
+    const lines = $('#tocText').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    if (!lines.length) { toast('先粘贴目录内容'); return; }
+    const units = []; let cur = null;
+    lines.forEach(line => {
+      const isUnit = /^(Unit|第[一二三四五六七八九十\d]+[章单元]|[一二三四五六七八九十]{1,3}[ 、．.])/i.test(line);
+      if (isUnit) { cur = { n: line, l: [] }; units.push(cur); }
+      else { if (!cur) { cur = { n: '本册', l: [] }; units.push(cur); } cur.l.push([line]); }
+    });
+    const extra = loadExtraToc();
+    extra[`${sub}|${g}|${term}`] = units;
+    localStorage.setItem(TOC_KEY, JSON.stringify(extra));
+    applyExtraToc();
+    app.sel = { subject: sub, grade: g, term };
+    closeMask('#maskToc');
+    renderCatalog();
+    toast(`已保存：${SUBJECTS[sub]} ${cnNum(g)}年级${term}册 · ${units.length} 个单元`);
+  });
+
+  if ('speechSynthesis' in window) {
+    speechSynthesis.onvoiceschanged = loadVoices;
+    setTimeout(loadVoices, 300);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelSpeech(); });
+}
+
+/* ==================== 启动 ==================== */
+function boot() {
+  bind();
+  loadVoices();
+  applyMode();
+  // 默认选到五年级上册（数学），若不存在则第一册
+  const vols = volumesOf('math');
+  if (vols.length) { app.sel.subject = 'math'; app.sel.grade = 5; app.sel.term = '上'; }
+  renderCatalog();
+  renderResume();
+  setView('idle');
+  if (!localStorage.getItem(CFG_KEY)) setTimeout(() => toast('先点一节课体验一下，设置里可以接入真实 AI', 3600), 800);
+}
+boot();
+</script>
+</body>
+</html>
