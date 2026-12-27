@@ -406,6 +406,17 @@ input,select,textarea{font-family:inherit}
   background:#eef1ff;border:1px solid #dde3ff;border-radius:8px;padding:5px 8px;line-height:1.4}
 .scr-formula span{font-size:10px;font-weight:600;color:#6b78c8;background:#fff;border-radius:5px;padding:1px 5px}
 .scr-formula:empty{display:none}
+/* 板书「边讲边写」：逐字落笔 */
+.scr-formula b.ink{font-weight:700;letter-spacing:.3px}
+.scr-formula b.ink i{display:inline-block;font-style:normal;opacity:0}
+.scr-formula b.ink i.on{animation:inkIn .2s ease-out forwards}
+@keyframes inkIn{from{opacity:0;transform:translate(2px,-2px) rotate(-2.5deg)}to{opacity:1;transform:none}}
+.scr-points li{animation:ptIn .34s ease-out both}
+@keyframes ptIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+/* 图形「落笔」：描边先画出来，填充后显 */
+#demoBay .drawon{animation:strokeIn .8s ease-out both}
+@keyframes strokeIn{from{stroke-dashoffset:var(--len,600)}to{stroke-dashoffset:0}}
+.scr-title.fadeUp{animation:fadeUp .32s ease-out both}
 .scr-now{font-size:11px;color:#98a1b3;line-height:1.4;min-height:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .scr-now b{color:#4b5bf5;font-weight:600}
 .scr-foot{display:flex;align-items:center;gap:8px;padding:0 2px}
@@ -826,6 +837,10 @@ input,select,textarea{font-family:inherit}
         <label class="switch"><input type="checkbox" id="asrEnabled"><span></span></label>
       </div>
       <div class="field" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div><label style="margin:0">每步讲完问一句「懂了吗」</label><div class="hint">像真人老师一样，每讲完一小步停下来等你反应。</div></div>
+        <label class="switch"><input type="checkbox" id="stepCheck"><span></span></label>
+      </div>
+      <div class="field" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
         <div><label style="margin:0">防回声保护</label><div class="hint">避免老师自己的声音被当成你的打断。</div></div>
         <label class="switch"><input type="checkbox" id="echoGuard"><span></span></label>
       </div>
@@ -941,7 +956,7 @@ const PROG_KEY = 'jx_progress_v1';
 const DEFAULT_CFG = {
   engine: 'demo', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', apiKey: '',
   requestMode: 'direct', proxyUrl: 'http://127.0.0.1:8787/api/chat',
-  rate: 1.0, voiceURI: '', asrEnabled: true, echoGuard: true, ttsEngine: 'human'
+  rate: 1.0, voiceURI: '', asrEnabled: true, echoGuard: true, stepCheck: true, ttsEngine: 'human'
 };
 let cfg = Object.assign({}, DEFAULT_CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}'));
 if (location.port === '8787' && !localStorage.getItem(CFG_KEY)) cfg.requestMode = 'proxy';
@@ -1419,10 +1434,31 @@ function renderDemo(force) {
     : sceneCard(step, app.step, app.plan.steps.length);
 
   frame.innerHTML = scene.html;
+  drawOn(frame);
   $('#demoCap').innerHTML = scene.cap;
   app._demoBoard = type === 'word' ? '' : String(step.board || '');
   const bub = $('#tBubble');
   if (bub && !app.speaking) bub.textContent = `这一步：${step.title || ''}`;
+}
+/* 图形「落笔」：有描边的线按长度画出来，像老师边说边画 */
+function drawOn(root) {
+  if (!root) return;
+  let i = 0;
+  root.querySelectorAll('path,line,polyline,polygon,circle,ellipse,rect').forEach(n => {
+    const stroke = (n.getAttribute('stroke') || '').trim();
+    const sw = parseFloat(n.getAttribute('stroke-width') || '0');
+    if (!stroke || stroke === 'none' || !sw) return;
+    let len = 0;
+    try { len = n.getTotalLength(); } catch (e) { len = 0; }
+    if (!len || !isFinite(len)) return;
+    n.style.strokeDasharray = len;
+    n.style.strokeDashoffset = len;
+    n.style.setProperty('--len', len);
+    n.style.animationDelay = (i * 70) + 'ms';
+    n.style.animationDuration = Math.min(1100, 320 + len * 1.2) + 'ms';
+    n.classList.add('drawon');
+    i++;
+  });
 }
 /* 同步板书与字幕（不重播入场动画） */
 function syncDemoText(step, type) {
@@ -1505,10 +1541,18 @@ function renderSlide() {
     : '课件屏 · 冀教版';
   const idxEl = $('#scrIdx'), titleEl = $('#scrTitle'), ptsEl = $('#scrPoints');
   const fEl = $('#scrFormula'), nowEl = $('#scrNow'), dotsEl = $('#scrDots');
+  const key = String(app.token) + '|' + app.step;
+  const changed = !!ptsEl && ptsEl.dataset.k !== key;
   if (idxEl) idxEl.textContent = st ? `${app.step + 1} / ${steps.length}` : '—';
-  if (titleEl) titleEl.textContent = st ? (st.title || `第 ${app.step + 1} 步`) : '课件会自动翻页';
-  if (ptsEl) ptsEl.innerHTML = st ? slidePoints(st).map(p => `<li>${esc(p)}</li>`).join('') : '';
-  if (fEl) fEl.innerHTML = st && st.board ? `<span>板书</span>${esc(st.board)}` : '';
+  if (titleEl && changed) {
+    titleEl.textContent = st ? (st.title || `第 ${app.step + 1} 步`) : '课件会自动翻页';
+    titleEl.classList.remove('fadeUp'); void titleEl.offsetWidth; titleEl.classList.add('fadeUp');
+  }
+  if (ptsEl && changed) {
+    ptsEl.dataset.k = key;
+    ptsEl.innerHTML = st ? slidePoints(st).map((p, i) => `<li style="animation-delay:${(i * 90 + 60)}ms">${esc(p)}</li>`).join('') : '';
+  }
+  if (fEl && changed) scrubInk(fEl, st && st.board ? st.board : '');
   if (nowEl) {
     const sents = st ? splitSentences(st.say) : [];
     const cur = sents[Math.min(app.sent || 0, Math.max(0, sents.length - 1))] || '';
@@ -1521,6 +1565,20 @@ function renderSlide() {
   const prev = $('#scrPrev'), next = $('#scrNext');
   if (prev) prev.disabled = !steps.length || app.step <= 0;
   if (next) next.disabled = !steps.length || app.step >= steps.length - 1;
+}
+let _inkTimer = null;
+/* 板书逐字落笔（像老师在课件上边写边讲） */
+function scrubInk(el, text) {
+  if (_inkTimer) { clearInterval(_inkTimer); _inkTimer = null; }
+  if (!el) return;
+  if (!text) { el.innerHTML = ''; return; }
+  el.innerHTML = `<span>板书</span><b class="ink">${[...text].map(c => `<i>${esc(c)}</i>`).join('')}</b>`;
+  const items = el.querySelectorAll('.ink i');
+  let k = 0;
+  _inkTimer = setInterval(() => {
+    if (k >= items.length) { clearInterval(_inkTimer); _inkTimer = null; return; }
+    items[k].classList.add('on'); k++;
+  }, 45);
 }
 function jumpSlide(i) {
   if (!app.plan) { toast('先点「▶ 讲这一课」，课件才有内容'); return; }
@@ -2273,7 +2331,17 @@ async function playFrom(stepIdx, sentIdx) {
       t.classList.remove('live');
       await sleep(240);
     }
-    if (i < app.plan.steps.length - 1) await sleep(380);
+    if (i < app.plan.steps.length - 1) {
+      // 每步讲完像真人老师那样停一下，等你反应
+      if (cfg.stepCheck !== false && app.planMode !== 'problem') {
+        const check = `第 ${i + 1} 步先讲到这。这一步要是有哪儿没跟上，你现在问；跟上了，我们就往下走。`;
+        const ct = addTalk('teacher', check, { live: true });
+        await speakText(check, token);
+        if (token !== app.token) return;
+        ct.classList.remove('live');
+      }
+      await sleep(380);
+    }
   }
   if (token !== app.token) return;
   finish();
@@ -2721,7 +2789,7 @@ function openSettings() {
   if (ttip) ttip.textContent = (cfg.ttsEngine || 'human') === 'human'
     ? '在线真人音色，朗读自然、不机械；需要联网，第一次开口可能等半秒。'
     : '用系统自带音色，不联网；机器味重一些，Edge 里选带「★ 自然」的最好。';
-  $('#asrEnabled').checked = !!cfg.asrEnabled; $('#echoGuard').checked = !!cfg.echoGuard;
+  $('#asrEnabled').checked = !!cfg.asrEnabled; $('#echoGuard').checked = !!cfg.echoGuard; $('#stepCheck').checked = cfg.stepCheck !== false;
   $('#testResult').textContent = '';
   const preset = ['https://api.openai.com/v1', 'https://ark.cn-beijing.volces.com/api/v3', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'https://api.deepseek.com/v1'];
   $('#preset').value = preset.includes(cfg.baseUrl) ? cfg.baseUrl : 'custom';
@@ -2870,6 +2938,7 @@ function bind() {
     cfg.ttsEngine = ($('#ttsEngine') && $('#ttsEngine').value === 'browser') ? 'browser' : 'human';
     cfg.asrEnabled = $('#asrEnabled').checked;
     cfg.echoGuard = $('#echoGuard').checked;
+  cfg.stepCheck = $('#stepCheck').checked;
     if (cfg.engine === 'live' && !cfg.apiKey) { toast('还没填 API Key，先用演示模式'); cfg.engine = 'demo'; }
     saveCfg(); applyMode(); closeMask('#maskSettings');
     toast(cfg.engine === 'live' ? '已切换到真实 AI 讲题' : '已保存（演示模式）');
