@@ -19,16 +19,24 @@
 3. 讲课时想插话，按中间绿色话筒键或直接说话；说「继续」老师会接着往下讲。
 4. 右上「设置」里可换语音引擎、语速、模型接口。
 
-## 参考的开源项目
+## 借鉴的开源资源（GitHub）
 
-这个页面是照着 GitHub 上几份「AI 白板讲题」开源实现的设计做的，只取做法，不引入它们的代码或依赖：
+页面是照着 GitHub 上几份「AI 白板讲题」开源实现的做法写的，只取机制，不引入它们的代码或依赖：
 
 | 项目 | 亮点 | 本项目对应实现 |
 | --- | --- | --- |
-| [molly554/whiteboard-ai-tutor](https://github.com/molly554/whiteboard-ai-tutor)（~670★，MIT） | 模型只输出绘图 JSON（write / line / rect / ellipse / path / erase），浏览器把它播成「手写」，学生随时可打断 | 课件屏的图形「落笔」：SVG 描边按路径长度逐条画出；板书逐字落笔 |
-| [Johnson-Durui/Companion-Space](https://github.com/Johnson-Durui/Companion-Space)（~1k★，Apache-2.0） | 划出卡住的那句就开讲；先问你怎么想、边讲边画、最后你自己讲一遍；记下误解过几天再问 | 语音打断后从卡住的那一步接着讲；每步讲完问一句「懂了吗」；讲完给出「用自己的话讲一遍」 |
+| [molly554/whiteboard-ai-tutor](https://github.com/molly554/whiteboard-ai-tutor)（~670★，MIT） | 模型只输出绘图 JSON（write / line / rect / ellipse / path / erase），浏览器把它播成「手写」，学生随时可打断 | 课件屏图形「落笔」：SVG 描边按路径长度逐条画出；板书逐字落笔 |
+| [Johnson-Durui/Companion-Space](https://github.com/Johnson-Durui/Companion-Space)（~1k★，Apache-2.0） | 划出卡住的那句就开讲；先问你怎么想、边讲边画、最后你自己讲一遍；记下误解过几天再问 | 语音打断后从卡住的那一步接着讲；每步讲完问一句「懂了吗」；结尾请你复述 |
 | [zicojiao/ai-math-tutor](https://github.com/zicojiao/ai-math-tutor)（MIT） | 语音优先的数学辅导：读白板、和学生对话、在共享画布上写步骤 | 拍题 → 圈题 → 语音讲解 + 画布式课件翻页 |
 | [BaronCyrus/dsh-aha-tutor](https://github.com/BaronCyrus/dsh-aha-tutor)（MIT） | 手写黑板上边写边讲，课程按学生定制 | 板书胶囊 + 逐字书写动画 |
+
+**教材数据**：
+
+- 初中数学 1–9 年级、小学英语三上/三下：冀教版目录，内置在 `#courseData`。
+- **冀教版英语七年级上册 8 个 Unit、268 个单词**：取自开源项目 [youanzhan25-debug/jijiao-grade7-flashcards](https://github.com/youanzhan25-debug/jijiao-grade7-flashcards)（该仓库未标注 LICENSE，词表仅用于个人学习演示；要公开发布请自行替换或联系作者授权）。词表在 `engWords.json`，由 `extract-words.js` 从上游页面提取，`patch-words.js` 注入 `index.html` 的 `#engWords` 数据块。
+- 每个 Unit 按每 6 个词拆成一课（词汇 A/B/C），课的讲解脚本由 `engWordPlan()` 用真实词义生成：读词 → 词性词义 → 小听写 → 串句 → 复习作业。
+
+**维护词表**：改了 `engWords.json` 后跑一次 `node patch-words.js`，再发布即可。
 
 ## 技术
 
