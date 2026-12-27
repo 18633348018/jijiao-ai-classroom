@@ -309,6 +309,21 @@ input,select,textarea{font-family:inherit}
 .help-step p{margin:0;font-size:12.5px;color:#6b768d;line-height:1.7}
 .help-step code{background:#f4f3ee;padding:1px 6px;border-radius:5px;font-size:12px}
 .toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:rgba(22,35,60,.92);color:#fff;font-size:13px;padding:10px 18px;border-radius:12px;z-index:99;transition:.24s;max-width:80vw;text-align:center;line-height:1.6}
+/* 课后小测 */
+.quiz-mask{position:fixed;inset:0;background:rgba(14,22,40,.5);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:120;opacity:0;pointer-events:none;transition:.2s}
+.quiz-mask.on{opacity:1;pointer-events:auto}
+.quiz-card{background:#fff;border-radius:22px;width:min(420px,100%);padding:20px 20px 18px;box-shadow:0 30px 70px rgba(12,20,36,.35);animation:fadeUp .24s ease both}
+.quiz-hd{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#6b7a99;margin-bottom:6px}
+.quiz-hd b{font-size:15px;color:#1f2b45}
+.quiz-q{font-size:17px;color:#1f2b45;margin:10px 0 14px;line-height:1.6}
+.quiz-q b{font-size:22px;color:#1f5fd0;letter-spacing:.4px}
+.quiz-opts{display:flex;flex-direction:column;gap:9px}
+.quiz-opt{text-align:left;padding:12px 14px;border-radius:13px;border:1.5px solid #e6e6ef;background:#fbfbfd;font-size:14px;color:#28324a;cursor:pointer;transition:.16s;font-weight:500}
+.quiz-opt:hover{border-color:#b9c8ef;background:#f4f7ff}
+.quiz-opt.ok{border-color:#34c07d;background:#ecfbf2;color:#1c7a4d}
+.quiz-opt.bad{border-color:#e87373;background:#fdefef;color:#b03b3b}
+.quiz-tip{font-size:12px;color:#8a94ad;line-height:1.7;margin:12px 0 0}
+.quiz-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .hidden{display:none!important}
 
@@ -837,6 +852,10 @@ input,select,textarea{font-family:inherit}
         <label class="switch"><input type="checkbox" id="asrEnabled"><span></span></label>
       </div>
       <div class="field" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div><label style="margin:0">专注模式（第一轮不能跳页）</label><div class="hint">像学习机一样，先跟着老师走完这一轮，讲完就能自由翻页。</div></div>
+        <label class="switch"><input type="checkbox" id="focusMode"><span></span></label>
+      </div>
+      <div class="field" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
         <div><label style="margin:0">每步讲完问一句「懂了吗」</label><div class="hint">像真人老师一样，每讲完一小步停下来等你反应。</div></div>
         <label class="switch"><input type="checkbox" id="stepCheck"><span></span></label>
       </div>
@@ -988,7 +1007,7 @@ const PROG_KEY = 'jx_progress_v1';
 const DEFAULT_CFG = {
   engine: 'demo', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', apiKey: '',
   requestMode: 'direct', proxyUrl: 'http://127.0.0.1:8787/api/chat',
-  rate: 1.0, voiceURI: '', asrEnabled: true, echoGuard: true, stepCheck: true, ttsEngine: 'human'
+  rate: 1.0, voiceURI: '', asrEnabled: true, echoGuard: true, stepCheck: true, focusMode: true, ttsEngine: 'human'
 };
 let cfg = Object.assign({}, DEFAULT_CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}'));
 if (location.port === '8787' && !localStorage.getItem(CFG_KEY)) cfg.requestMode = 'proxy';
@@ -1215,6 +1234,15 @@ function openLesson(ui, li) {
   $('#board').innerHTML = `
     <div class="know"><span>${esc(app.lessonCtx.unitClean)}</span><span>${cnNum(app.sel.grade)}年级${app.sel.term}册</span>${app.lessonCtx.sec ? `<span>${esc(app.lessonCtx.sec)}</span>` : ''}</div>
     <div class="empty" style="padding:18px 6px">点「▶ 讲这一课」生成本课的学习目标和讲解步骤</div>`;
+  /* 薄弱词提醒：上次这一课小测错的词，进来先摆出来 */
+  if (app.lessonCtx.words && app.lessonCtx.words.length) {
+    const wk = loadWeak();
+    const miss = app.lessonCtx.words.filter(w => (wk[w[0]] || 0) > 0).map(w => w[0]);
+    if (miss.length) {
+      $('#talks').insertAdjacentHTML('beforeend',
+        `<div class="talk sys"><p>上次这一课小测错的词：${esc(miss.join('、'))}，讲课时我会先带一遍</p></div>`);
+    }
+  }
   $('#progressBar').style.width = '0%';
   app._demoKey = null;
   const bay = $('#demoBay');
@@ -1608,8 +1636,8 @@ function renderSlide() {
     $$('#scrDots i').forEach(d => d.onclick = () => jumpSlide(+d.dataset.i));
   }
   const prev = $('#scrPrev'), next = $('#scrNext');
-  if (prev) prev.disabled = !steps.length || app.step <= 0;
-  if (next) next.disabled = !steps.length || app.step >= steps.length - 1;
+  if (prev) prev.disabled = !!app._lockJump || !steps.length || app.step <= 0;
+  if (next) next.disabled = !!app._lockJump || !steps.length || app.step >= steps.length - 1;
 }
 let _inkTimer = null;
 /* 板书逐字落笔（像老师在课件上边写边讲） */
@@ -1627,6 +1655,15 @@ function scrubInk(el, text) {
 }
 function jumpSlide(i) {
   if (!app.plan) { toast('先点「▶ 讲这一课」，课件才有内容'); return; }
+  if (app._lockJump) {
+    if (!app._jumpHinted) {
+      app._jumpHinted = true;
+      toast('这一轮先跟着老师走完，讲完就能随便翻页 —— 学习机的专注模式就是防跳着听', 3600);
+    } else {
+      toast('先跟老师讲完这一轮，讲完再翻页');
+    }
+    return;
+  }
   const steps = app.plan.steps;
   i = Math.max(0, Math.min(steps.length - 1, i));
   cancelSpeech();
@@ -2255,6 +2292,7 @@ async function teachLesson() {
   primeMic();
   ttsDown = false; ttsFails = 0;
   app.recentSpoken = []; app.planMode = 'lesson'; app.step = 0; app.sent = 0;
+  app._lockJump = cfg.focusMode !== false; app._jumpHinted = false;
   $('#talks').innerHTML = '';
   setView('analyzing', '老师正在备课…');
   const typing = addTyping();
@@ -2268,6 +2306,7 @@ async function teachLesson() {
     }
     typing.remove();
     applyPlan(plan);
+    renderSlide();
     addTalk('sys', `本课共 ${app.plan.steps.length} 小步`);
     if (cfg.asrEnabled && !asrBroken) { asrQuickEnds = 0; startASR('guard'); }
     if (!app._voiceHinted) {
@@ -2403,11 +2442,76 @@ function finish() {
   if (c) markProgress(c);
   saveRecord(p);
   renderResume();
+  app._lockJump = false;
+  renderSlide();
+  if (app.planMode === 'lesson' && c && c.words && c.words.length && app.planTemplate !== 'quiz') openQuiz(c);
   startASR('question');
   app.listenMode = 'question';
 }
 
-/* ==================== 打断 ==================== */
+/* ==================== 课后小测（学习机的「测一测」） ==================== */
+const WEAK_KEY = 'jx_weak_v1';
+function loadWeak() { try { return JSON.parse(localStorage.getItem(WEAK_KEY) || '{}'); } catch (e) { return {}; } }
+function saveWeak(o) { try { localStorage.setItem(WEAK_KEY, JSON.stringify(o)); } catch (e) {} }
+function shuffleArr(a) {
+  const r = a.slice();
+  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+  return r;
+}
+function openQuiz(c) {
+  const ws = (c.words || []).filter(w => w && w[0] && w[1]).slice(0, 6);
+  if (ws.length < 3) return;
+  let mask = $('#quizMask');
+  if (!mask) {
+    mask = document.createElement('div');
+    mask.id = 'quizMask';
+    mask.className = 'quiz-mask';
+    document.body.appendChild(mask);
+  }
+  const qs = ws.slice(0, 3).map(w => {
+    const others = shuffleArr(ws.filter(x => x[0] !== w[0]).map(x => x[1])).slice(0, 2);
+    return { word: w[0], zh: w[1], opts: shuffleArr([w[1], ...others]) };
+  });
+  let idx = 0, right = 0, wrongWords = [];
+  mask.classList.add('on');
+  const draw = () => {
+    if (idx >= qs.length) {
+      const weak = loadWeak();
+      wrongWords.forEach(w => { weak[w] = (weak[w] || 0) + 1; });
+      saveWeak(weak);
+      mask.innerHTML = `<div class="quiz-card">
+        <div class="quiz-hd"><b>测完了</b><span>${right} / ${qs.length} 对</span></div>
+        <p class="quiz-tip">${right === qs.length ? '三个词全对，这一课拿下了。晚上睡前再把词卡过一遍，明天我抽你。' : wrongWords.length ? `没记住的是：<b>${wrongWords.join('、')}</b>。我记下来了，下次讲这一课时先复习这几个。` : '差一点就全对了。'}</p>
+        <div class="quiz-foot"><button class="btn ghost" id="quizAgain">再做一遍</button><button class="btn" id="quizClose">关掉</button></div>
+      </div>`;
+      $('#quizClose').onclick = () => mask.classList.remove('on');
+      $('#quizAgain').onclick = () => openQuiz(c);
+      return;
+    }
+    const q = qs[idx];
+    mask.innerHTML = `<div class="quiz-card">
+      <div class="quiz-hd"><b>这一课测一测</b><span>${idx + 1} / ${qs.length}</span></div>
+      <p class="quiz-q"><b>${esc(q.word)}</b> 是什么意思？</p>
+      <div class="quiz-opts">${q.opts.map((o, i) => `<button class="quiz-opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>
+      <p class="quiz-tip">选一个就行，答错我会记下来，下次先复习。</p>
+    </div>`;
+    mask.querySelectorAll('.quiz-opt').forEach(b => b.onclick = () => {
+      const txt = q.opts[+b.dataset.i];
+      const ok = txt === q.zh;
+      b.classList.add(ok ? 'ok' : 'bad');
+      if (ok) right++; else {
+        wrongWords.push(q.word);
+        mask.querySelectorAll('.quiz-opt').forEach(x => { if (x.textContent === q.zh) x.classList.add('ok'); });
+      }
+      mask.querySelectorAll('.quiz-opt').forEach(x => x.disabled = true);
+      beep(ok ? 880 : 420, .07);
+      setTimeout(() => { idx++; draw(); }, ok ? 420 : 900);
+    });
+  };
+  draw();
+}
+
+/* ==================== 课后小测结束 ==================== */
 async function doInterrupt() {
   if (!['teaching', 'answering'].includes(app.view)) return;
   cancelSpeech();
@@ -2861,7 +2965,7 @@ function openSettings() {
   if (ttip) ttip.textContent = (cfg.ttsEngine || 'human') === 'human'
     ? '在线真人音色，朗读自然、不机械；需要联网，第一次开口可能等半秒。'
     : '用系统自带音色，不联网；机器味重一些，Edge 里选带「★ 自然」的最好。';
-  $('#asrEnabled').checked = !!cfg.asrEnabled; $('#echoGuard').checked = !!cfg.echoGuard; $('#stepCheck').checked = cfg.stepCheck !== false;
+  $('#asrEnabled').checked = !!cfg.asrEnabled; $('#echoGuard').checked = !!cfg.echoGuard; $('#stepCheck').checked = cfg.stepCheck !== false; $('#focusMode').checked = cfg.focusMode !== false;
   $('#testResult').textContent = '';
   const preset = ['https://api.openai.com/v1', 'https://ark.cn-beijing.volces.com/api/v3', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'https://api.deepseek.com/v1'];
   $('#preset').value = preset.includes(cfg.baseUrl) ? cfg.baseUrl : 'custom';
@@ -3011,6 +3115,7 @@ function bind() {
     cfg.asrEnabled = $('#asrEnabled').checked;
     cfg.echoGuard = $('#echoGuard').checked;
   cfg.stepCheck = $('#stepCheck').checked;
+  cfg.focusMode = $('#focusMode').checked;
     if (cfg.engine === 'live' && !cfg.apiKey) { toast('还没填 API Key，先用演示模式'); cfg.engine = 'demo'; }
     saveCfg(); applyMode(); closeMask('#maskSettings');
     toast(cfg.engine === 'live' ? '已切换到真实 AI 讲题' : '已保存（演示模式）');
